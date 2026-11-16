@@ -1,0 +1,150 @@
+<div class="schedule-page">
+  <div class="schedule-header">
+    <div>
+      <p class="eyebrow">Fitness Center</p>
+      <h1>Schedule</h1>
+    </div>
+    <button class="ghost-btn" (click)="resetFilters()">Reset filters</button>
+  </div>
+
+  <div class="search-row">
+    <input
+      type="search"
+      class="search-input"
+      placeholder="Search by class, trainer, hall..."
+      [(ngModel)]="searchText"
+      (ngModelChange)="applyFilters()" />
+    <select [(ngModel)]="sortBy" (ngModelChange)="applyFilters()">
+      <option value="time">Sort: by time</option>
+      <option value="spots">Sort: most free spots</option>
+      <option value="title">Sort: by title</option>
+    </select>
+  </div>
+
+  <div class="filters-row">
+    <select [(ngModel)]="selectedDirection" (ngModelChange)="applyFilters()">
+      <option *ngFor="let direction of directions" [value]="direction">{{ direction === 'All' ? 'All directions' : direction }}</option>
+    </select>
+
+    <select [(ngModel)]="selectedTrainer" (ngModelChange)="applyFilters()">
+      <option *ngFor="let trainer of trainers" [value]="trainer">{{ trainer === 'All' ? 'All trainers' : trainer }}</option>
+    </select>
+
+    <select [(ngModel)]="selectedHall" (ngModelChange)="applyFilters()">
+      <option *ngFor="let hall of halls" [value]="hall">{{ hall === 'All' ? 'All halls' : hall }}</option>
+    </select>
+
+    <select [(ngModel)]="selectedLevel" (ngModelChange)="applyFilters()">
+      <option *ngFor="let level of levels" [value]="level.value">{{ level.label }}</option>
+    </select>
+
+    <select [(ngModel)]="selectedTimeOfDay" (ngModelChange)="applyFilters()">
+      <option *ngFor="let t of timesOfDay" [value]="t.value">{{ t.label }}</option>
+    </select>
+  </div>
+
+  <div class="toggles-row">
+    <label class="toggle"><input type="checkbox" [(ngModel)]="onlyAvailable" (ngModelChange)="applyFilters()" /> Only with free spots</label>
+    <label class="toggle"><input type="checkbox" [(ngModel)]="onlyMyBookings" (ngModelChange)="applyFilters()" /> Only my bookings</label>
+    <label class="toggle"><input type="checkbox" [(ngModel)]="upcomingOnly" (ngModelChange)="applyFilters()" /> Hide past classes</label>
+    <span class="results-count">{{ filteredClasses.length }} found<span *ngIf="activeFiltersCount > 0"> · {{ activeFiltersCount }} filter(s) active</span></span>
+  </div>
+
+  <div class="days-row" *ngIf="dateOptions.length > 0">
+    <button type="button" class="day-pill" [class.active]="selectedDate === ''" (click)="setDate('')">
+      <span>All</span>
+      <strong>All dates</strong>
+    </button>
+    <button
+      *ngFor="let option of dateOptions"
+      type="button"
+      class="day-pill"
+      [class.active]="selectedDate === option.value"
+      (click)="setDate(option.value)">
+      <span>{{ option.dayLabel }}</span>
+      <strong>{{ option.label }}</strong>
+    </button>
+  </div>
+
+  <div class="schedule-list">
+    <div class="empty-state" *ngIf="loading">
+      <h3>Loading classes...</h3>
+      <p>Fetching the schedule from the backend.</p>
+    </div>
+
+    <div class="empty-state" *ngIf="!loading && filteredClasses.length === 0">
+      <h3>No classes found</h3>
+      <p>Try other filters or reset them.</p>
+    </div>
+
+    <article class="class-card" *ngFor="let item of filteredClasses">
+      <div class="time-block">
+        <div class="time">{{ item.time }}</div>
+        <div class="duration">{{ item.duration }} min</div>
+      </div>
+
+      <div class="accent-line"></div>
+
+      <div class="content-block">
+        <div class="title-row">
+          <h2>{{ item.title }}</h2>
+          <span class="badge">{{ item.direction }}</span>
+        </div>
+
+        <p class="meta">Hall: {{ item.hall }} · Level: {{ levelLabel(item.level) }}</p>
+        <p class="meta">Trainer: {{ item.trainer }}</p>
+        <p class="meta">{{ item.dayLabel }}, {{ item.dateLabel }} · {{ item.time }}</p>
+        <p class="spots">Free spots: {{ freeSpots(item) }}</p>
+        <p class="description">{{ item.description }}</p>
+
+        <button
+          *ngIf="!isBooked(item.id); else cancelButton"
+          class="book-btn"
+          (click)="book(item.id)"
+          [disabled]="freeSpots(item) === 0 || isPending(item.id)">
+          {{ isPending(item.id) ? 'Saving...' : 'Sign up for class' }}
+        </button>
+        <ng-template #cancelButton>
+          <button class="cancel-btn" (click)="cancel(item.id)" [disabled]="isPending(item.id)">
+            {{ isPending(item.id) ? 'Cancelling...' : 'Cancel booking' }}
+          </button>
+        </ng-template>
+
+        <button
+          *ngIf="canVote(item)"
+          class="music-btn"
+          type="button"
+          (click)="toggleMusic(item)">
+          🎵 {{ openMusicId === item.id ? 'Hide music vote' : 'Vote for the music' }}
+        </button>
+
+        <div class="music-panel" *ngIf="openMusicId === item.id">
+          <p class="music-title">What should we play in this class?</p>
+          <p class="music-hint">Tap a style to vote. Tap it again to take your vote back.</p>
+
+          <p class="music-hint" *ngIf="musicLoadingId === item.id">Loading...</p>
+
+          <ng-container *ngIf="musicByClass[item.id] as summary">
+            <button
+              type="button"
+              class="genre-row"
+              *ngFor="let option of summary.options"
+              [class.mine]="summary.my_vote === option.genre"
+              [class.leading]="summary.leading === option.genre"
+              (click)="vote(item, option.genre)">
+              <span class="genre-name">{{ genreIcons[option.genre] }} {{ option.label }}</span>
+              <span class="genre-bar"><span class="genre-fill" [style.width.%]="votePercent(summary, option.votes)"></span></span>
+              <span class="genre-count">{{ option.votes }}</span>
+            </button>
+            <p class="music-hint">
+              {{ summary.total_votes }} vote(s)
+              <span *ngIf="summary.my_vote"> · You voted ✓</span>
+            </p>
+          </ng-container>
+
+          <p class="music-error" *ngIf="musicError">{{ musicError }}</p>
+        </div>
+      </div>
+    </article>
+  </div>
+</div>

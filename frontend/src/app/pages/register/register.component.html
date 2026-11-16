@@ -1,0 +1,137 @@
+<div class="auth-page">
+    <div class="auth-card">
+      <div class="auth-logo">TasTemir</div>
+      <h1>Create account</h1>
+      <p class="subtitle">Join FitBook today</p>
+  
+      @if (errorMessage) {
+        <div class="error-box">{{ errorMessage }}</div>
+      }
+  
+      <form (ngSubmit)="onSubmit()">
+        <div class="field">
+          <label for="username">Username</label>
+          <input
+            id="username"
+            type="text"
+            [(ngModel)]="form.username"
+            name="username"
+            placeholder="Choose a username"
+            required
+          />
+        </div>
+  
+        <div class="field">
+          <label for="email">Email</label>
+          <input
+            id="email"
+            type="email"
+            [(ngModel)]="form.email"
+            name="email"
+            placeholder="your@email.com"
+            required
+          />
+        </div>
+  
+        <div class="field-row">
+          <div class="field">
+            <label for="first_name">First name</label>
+            <input id="first_name" type="text" [(ngModel)]="form.first_name" name="first_name" placeholder="Anna" />
+          </div>
+          <div class="field">
+            <label for="last_name">Last name</label>
+            <input id="last_name" type="text" [(ngModel)]="form.last_name" name="last_name" placeholder="Smith" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="phone">Phone</label>
+          <input id="phone" type="tel" [(ngModel)]="form.phone" name="phone" placeholder="+7 700 123 45 67" />
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="gender">Gender</label>
+            <select id="gender" [(ngModel)]="form.gender" name="gender">
+              <option value="not_specified">Prefer not to say</option>
+              <option value="female">Female</option>
+              <option value="male">Male</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="birth_date">Date of birth</label>
+            <input id="birth_date" type="date" [(ngModel)]="form.birth_date" name="birth_date" [max]="today" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="city">City</label>
+          <input id="city" type="text" [(ngModel)]="form.city" name="city" placeholder="Almaty" />
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="fitness_level">Fitness level</label>
+            <select id="fitness_level" [(ngModel)]="form.fitness_level" name="fitness_level">
+              <option value="">Not set</option>
+              <option value="beginner">Beginner</option>
+              <option value="intermediate">Intermediate</option>
+              <option value="advanced">Advanced</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="goal">Goal</label>
+            <select id="goal" [(ngModel)]="form.goal" name="goal">
+              <option value="">Not set</option>
+              <option value="weight_loss">Weight loss</option>
+              <option value="muscle_gain">Muscle gain</option>
+              <option value="endurance">Endurance</option>
+              <option value="flexibility">Flexibility</option>
+              <option value="general_fitness">General fitness</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="role">I am a...</label>
+          <select id="role" [(ngModel)]="form.role" name="role">
+            <option value="user">Regular User</option>
+            <option value="admin">Fitness Center Admin</option>
+          </select>
+        </div>
+  
+        <div class="field">
+          <label for="password">Password</label>
+          <input
+            id="password"
+            type="password"
+            [(ngModel)]="form.password"
+            name="password"
+            placeholder="Create a password"
+            required
+          />
+        </div>
+  
+        <div class="field">
+          <label for="confirmPassword">Confirm Password</label>
+          <input
+            id="confirmPassword"
+            type="password"
+            [(ngModel)]="confirmPassword"
+            name="confirmPassword"
+            placeholder="Repeat your password"
+            required
+          />
+        </div>
+  
+        <button type="submit" class="btn-primary" [disabled]="loading">
+          {{ loading ? 'Creating account...' : 'Register' }}
+        </button>
+      </form>
+  
+      <p class="switch-link">
+        Already have an account? <a routerLink="/login">Sign in</a>
+      </p>
+    </div>
+  </div>

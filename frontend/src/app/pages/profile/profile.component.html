@@ -1,0 +1,88 @@
+<div class="profile-page">
+  <div class="empty-note" *ngIf="loading">Loading profile...</div>
+  <div class="error-note" *ngIf="loadError">
+    {{ loadError }} <button class="link-btn" (click)="loadProfile()">Retry</button>
+  </div>
+
+  <ng-container *ngIf="profile">
+    <div class="profile-card">
+      <div class="avatar">{{ initials }}</div>
+
+      <div class="profile-info">
+        <p class="eyebrow">Personal account</p>
+        <h1>{{ fullName }}</h1>
+        <p class="role">&#64;{{ profile.username }} · Role: {{ profile.role }}</p>
+      </div>
+
+      <button class="edit-btn" *ngIf="!editing" (click)="startEdit()">Edit profile</button>
+    </div>
+
+    <p class="success-note" *ngIf="saveSuccess && !editing">Profile updated.</p>
+
+    <section class="details-card" *ngIf="!editing">
+      <h2>Personal information</h2>
+      <dl class="details-grid">
+        <div><dt>Email</dt><dd>{{ profile.email || '—' }}</dd></div>
+        <div><dt>Phone</dt><dd>{{ profile.phone || '—' }}</dd></div>
+        <div><dt>Gender</dt><dd>{{ label(genderLabels, profile.gender) }}</dd></div>
+        <div><dt>Age</dt><dd>{{ profile.age !== null ? profile.age : '—' }}</dd></div>
+        <div><dt>Date of birth</dt><dd>{{ profile.birth_date ? (profile.birth_date | date:'dd MMM yyyy') : '—' }}</dd></div>
+        <div><dt>City</dt><dd>{{ profile.city || '—' }}</dd></div>
+        <div><dt>Fitness level</dt><dd>{{ label(levelLabels, profile.fitness_level) }}</dd></div>
+        <div><dt>Goal</dt><dd>{{ label(goalLabels, profile.goal) }}</dd></div>
+        <div><dt>Member since</dt><dd>{{ profile.date_joined | date:'dd MMM yyyy' }}</dd></div>
+      </dl>
+    </section>
+
+    <section class="details-card" *ngIf="editing">
+      <h2>Edit information</h2>
+      <div class="form-grid">
+        <label>First name<input [(ngModel)]="form.first_name" name="first_name" /></label>
+        <label>Last name<input [(ngModel)]="form.last_name" name="last_name" /></label>
+        <label>Email<input type="email" [(ngModel)]="form.email" name="email" /></label>
+        <label>Phone<input type="tel" [(ngModel)]="form.phone" name="phone" placeholder="+7 700 123 45 67" /></label>
+        <label>Gender
+          <select [(ngModel)]="form.gender" name="gender">
+            <option value="not_specified">Prefer not to say</option>
+            <option value="female">Female</option>
+            <option value="male">Male</option>
+            <option value="other">Other</option>
+          </select>
+        </label>
+        <label>Date of birth<input type="date" [(ngModel)]="form.birth_date" name="birth_date" [max]="today" /></label>
+        <label>City<input [(ngModel)]="form.city" name="city" /></label>
+        <label>Fitness level
+          <select [(ngModel)]="form.fitness_level" name="fitness_level">
+            <option value="">Not set</option>
+            <option value="beginner">Beginner</option>
+            <option value="intermediate">Intermediate</option>
+            <option value="advanced">Advanced</option>
+          </select>
+        </label>
+        <label>Goal
+          <select [(ngModel)]="form.goal" name="goal">
+            <option value="">Not set</option>
+            <option value="weight_loss">Weight loss</option>
+            <option value="muscle_gain">Muscle gain</option>
+            <option value="endurance">Endurance</option>
+            <option value="flexibility">Flexibility</option>
+            <option value="general_fitness">General fitness</option>
+          </select>
+        </label>
+      </div>
+
+      <p class="error-note" *ngIf="saveError">{{ saveError }}</p>
+
+      <div class="actions">
+        <button class="edit-btn" (click)="save()" [disabled]="saving">{{ saving ? 'Saving...' : 'Save changes' }}</button>
+        <button class="ghost-btn" (click)="cancelEdit()" [disabled]="saving">Cancel</button>
+      </div>
+    </section>
+
+    <div class="stats-grid">
+      <div class="stat-card"><h3>{{ profile.bookings_active }}</h3><p>Active bookings</p></div>
+      <div class="stat-card"><h3>{{ profile.bookings_total }}</h3><p>Total bookings</p></div>
+      <div class="stat-card"><h3>{{ profile.bookings_cancelled }}</h3><p>Cancelled</p></div>
+    </div>
+  </ng-container>
+</div>

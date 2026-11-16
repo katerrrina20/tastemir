@@ -1,0 +1,66 @@
+<div class="admin-page">
+  <div class="header-row">
+    <div>
+      <p class="eyebrow">Admin panel</p>
+      <h1>Manage Schedule</h1>
+    </div>
+  </div>
+
+  <section class="form-card">
+    <h2>Add new class</h2>
+
+    <div class="form-grid">
+      <input [(ngModel)]="form.title" placeholder="Class title" />
+
+      <select [(ngModel)]="form.direction">
+        <option *ngFor="let direction of directions" [value]="direction">{{ direction }}</option>
+      </select>
+
+      <select [(ngModel)]="form.trainer">
+        <option *ngIf="trainerOptions.length === 0" value="" disabled>No trainers available</option>
+        <option *ngFor="let trainer of trainerOptions" [value]="trainer">{{ trainer }}</option>
+      </select>
+      <input [(ngModel)]="form.hall" placeholder="Hall" />
+      <select [(ngModel)]="form.level">
+        <option *ngFor="let level of levels" [value]="level.value">{{ level.label }}</option>
+      </select>
+
+      <input [(ngModel)]="form.date" type="date" />
+      <input [(ngModel)]="form.time" type="time" />
+      <input [(ngModel)]="form.capacity" type="number" min="1" placeholder="Capacity" />
+      <input [(ngModel)]="form.duration" type="number" min="30" placeholder="Duration" />
+    </div>
+
+    <textarea [(ngModel)]="form.description" rows="4" placeholder="Class description"></textarea>
+
+    <button class="primary-btn" (click)="addClass()" [disabled]="isAdding || !form.title || !form.hall || !form.description || !form.date">
+      {{ isAdding ? 'Adding...' : 'Add class' }}
+    </button>
+
+    <p class="error-text" *ngIf="formError">{{ formError }}</p>
+  </section>
+
+  <section class="cards-grid">
+    <article class="class-card" *ngFor="let item of classes; trackBy: trackById">
+      <div class="card-top">
+        <div>
+          <h3>{{ item.title }}</h3>
+          <p class="card-subtitle">{{ item.direction }}</p>
+        </div>
+        <span class="chip">{{ item.dayLabel }}</span>
+      </div>
+
+      <p><strong>Trainer:</strong> {{ item.trainer }}</p>
+      <p><strong>Hall:</strong> {{ item.hall }}</p>
+      <p><strong>Level:</strong> {{ item.level }} · {{ item.duration }} min</p>
+      <p><strong>Time:</strong> {{ item.dateLabel }} · {{ item.time }}</p>
+      <p><strong>Booked:</strong> {{ item.bookedCount }} / {{ item.capacity }}</p>
+      <p><strong>Free spots:</strong> {{ freeSpots(item) }}</p>
+      <p class="description">{{ item.description }}</p>
+
+      <button class="delete-btn" (click)="deleteClass(item.id)" [disabled]="isDeleting(item.id)">
+        {{ isDeleting(item.id) ? 'Deleting...' : 'Delete' }}
+      </button>
+    </article>
+  </section>
+</div>

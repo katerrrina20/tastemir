@@ -1,0 +1,14 @@
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Node / Angular
+node_modules/
+.angular/
+dist/
+
+# Системное
+.DS_Store
+.vscode/
