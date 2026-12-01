@@ -4,6 +4,11 @@ venv/
 __pycache__/
 *.pyc
 
+# Секреты и локальная база (данные — в seed/, настройки — в back/.env.example)
+.env
+back/.env
+*.sqlite3
+
 # Node / Angular
 node_modules/
 .angular/

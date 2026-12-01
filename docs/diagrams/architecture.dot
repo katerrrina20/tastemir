@@ -1,0 +1,33 @@
+// Architecture of TasTemir. Render: dot -Tpng architecture.dot -o architecture.png
+digraph Arch {
+  rankdir=TB;
+  graph [fontname="Helvetica", fontsize=12, pad=0.3, nodesep=0.5, ranksep=0.8, bgcolor="white"];
+  node  [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", fillcolor="white", color="#333333"];
+  edge  [fontname="Helvetica", fontsize=10, color="#555555"];
+
+  user [label="User\n(client / trainer / admin)", shape=box, fillcolor="#eef6e0", color="#4d7c0f"];
+
+  subgraph cluster_front {
+    label="Frontend — Angular 21 (browser, http://localhost:4200)"; style="rounded"; color="#2563eb";
+    pages [label="Pages\nAbout · Trainers · Schedule · Profile\nAdmin panel · Trainer panel · Music room"];
+    core  [label="Services\nAuth (JWT) · Classes · Trainer\ni18n RU/KZ/EN · Theme · PWA"];
+    sw    [label="Service worker + manifest\n(installable app, offline cache)"];
+    pages -> core; sw -> pages [style=dashed, arrowhead=none, constraint=false];
+  }
+
+  subgraph cluster_back {
+    label="Backend — Django 6 + Django REST Framework (http://127.0.0.1:8000)"; style="rounded"; color="#4d7c0f";
+    api   [label="REST API  /api/...\nviews.py · serializers.py\npermissions: user / trainer / admin"];
+    jwt   [label="SimpleJWT\n(login, access + refresh tokens)"];
+    admin [label="Django admin\n/admin"];
+    orm   [label="Models (Django ORM)\nmodels.py · migrations"];
+    api -> orm; jwt -> api [style=dashed, arrowhead=none, constraint=false]; admin -> orm;
+  }
+
+  db [label="SQLite database\n(db.sqlite3, demo data from seed/)", shape=cylinder, fillcolor="#fff8e1", color="#b7791f"];
+
+  user -> pages [xlabel="uses in browser\nor as installed app"];
+  core -> api   [label="HTTP + JSON\nAuthorization: Bearer <JWT>"];
+
+  orm -> db     [label="SQL"];
+}

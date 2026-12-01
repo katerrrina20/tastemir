@@ -1,0 +1,57 @@
+// Use-case diagram of TasTemir (Gym Booking System). Render: dot -Tpng use-case.dot -o use-case.png
+digraph UseCases {
+  rankdir=LR; newrank=true;
+  graph [fontname="Helvetica", fontsize=12, nodesep=0.18, ranksep=0.9, pad=0.3, bgcolor="white"];
+  node  [fontname="Helvetica", fontsize=11];
+  edge  [arrowhead=none, color="#555555"];
+
+  node [shape=box, style="rounded,filled", fillcolor="#eef6e0", color="#4d7c0f", penwidth=1.5, width=1.4];
+  Guest   [label="Guest\n(not logged in)"];
+  Client  [label="Client"];
+  Trainer [label="Trainer"];
+  Admin   [label="Administrator"];
+  {rank=same; Guest; Client; Trainer; Admin;}
+  Guest -> Client -> Trainer -> Admin [style=invis];
+
+  subgraph cluster_system {
+    label="TasTemir — Gym Booking System"; labelloc=t; fontsize=14; fontname="Helvetica-Bold";
+    style="rounded"; color="#4d7c0f"; penwidth=2;
+    node [shape=ellipse, style=filled, fillcolor="#ffffff", color="#333333", penwidth=1, width=2.6];
+
+    g1 [label="View directions and trainers"];
+    g2 [label="Register / Log in"];
+    g3 [label="Switch language (RU/KZ/EN)\nand light / dark theme"];
+
+    c1 [label="Search and filter the schedule"];
+    c2 [label="Book a class"];
+    c3 [label="Cancel a booking"];
+    c4 [label="Vote for music,\nsuggest and like tracks"];
+    c5 [label="Manage profile, see visits"];
+    c6 [label="Top up the wallet"];
+    c7 [label="Buy a membership\n(8–20 sessions)"];
+
+    t1 [label="See my classes\nand who signed up"];
+    t2 [label="Mark attendance"];
+    t3 [label="Recommend music for a class"];
+    t4 [label="Edit my trainer card"];
+
+    a1 [label="Create / delete classes"];
+    a2 [label="Link trainer accounts,\nmanage data (Django admin)"];
+
+    node [fillcolor="#fff8e1", color="#b7791f"];
+    x1 [label="Choose the music\nas DJ of the class"];
+  }
+
+  Guest -> {g1 g2 g3};
+  Client -> {c1 c2 c3 c4 c5 c6 c7};
+  Trainer -> {t1 t2 t3 t4};
+  Admin -> {a1 a2};
+
+  edge [style=dashed, arrowhead=open, color="#777777", fontsize=9, fontname="Helvetica", constraint=false];
+  x1 -> c4 [label="«extend»: client\nwith most visits"];
+  c2 -> g2 [label="«include»"];
+  t2 -> t1 [label="«include»"];
+  c7 -> c6 [label="«include»\n(pays from wallet)"];
+  edge [constraint=true, style=invis];
+  c4 -> x1;
+}

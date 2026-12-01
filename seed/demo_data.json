@@ -1,0 +1,507 @@
+{
+ "_about": "Demo data for TasTemir. Load it with: cd back && python manage.py seed_demo. Dates are relative to the day you run the command (day 0 = today, -1 = yesterday). All passwords here are DEMO passwords for local testing only.",
+ "demo_password": "Demo12345!",
+ "users": [
+  {
+   "username": "demo_admin",
+   "role": "admin",
+   "first_name": "Asel",
+   "last_name": "Nurlanova",
+   "email": "admin@tastemir.demo",
+   "superuser": true
+  },
+  {
+   "username": "aibek",
+   "role": "trainer",
+   "trainer": "Aibek Dzhaksybekov",
+   "first_name": "Aibek",
+   "last_name": "Dzhaksybekov"
+  },
+  {
+   "username": "salima",
+   "role": "trainer",
+   "trainer": "Salima Nurova",
+   "first_name": "Salima",
+   "last_name": "Nurova"
+  },
+  {
+   "username": "madina",
+   "role": "trainer",
+   "trainer": "Madina Bekova",
+   "first_name": "Madina",
+   "last_name": "Bekova"
+  },
+  {
+   "username": "demo_user",
+   "role": "user",
+   "first_name": "Dana",
+   "last_name": "Sadykova",
+   "email": "dana@tastemir.demo",
+   "phone": "+77001112233",
+   "gender": "female",
+   "city": "Almaty",
+   "fitness_level": "beginner",
+   "goal": "general_fitness",
+   "membership": {
+    "plan_name": "Standard",
+    "monthly_sessions": 12,
+    "sessions_remaining": 9,
+    "price": 35000,
+    "wallet_balance": 15000
+   }
+  },
+  {
+   "username": "aigerim",
+   "role": "user",
+   "first_name": "Aigerim",
+   "last_name": "Tulegenova",
+   "email": "aigerim@tastemir.demo",
+   "phone": "+77002223344",
+   "gender": "female",
+   "city": "Almaty",
+   "fitness_level": "advanced",
+   "goal": "endurance",
+   "membership": {
+    "plan_name": "Premium",
+    "monthly_sessions": 20,
+    "sessions_remaining": 14,
+    "price": 55000,
+    "wallet_balance": 20000
+   }
+  },
+  {
+   "username": "arman",
+   "role": "user",
+   "first_name": "Arman",
+   "last_name": "Kassymov",
+   "email": "arman@tastemir.demo",
+   "phone": "+77003334455",
+   "gender": "male",
+   "city": "Almaty",
+   "fitness_level": "intermediate",
+   "goal": "muscle_gain",
+   "membership": {
+    "plan_name": "Plus",
+    "monthly_sessions": 16,
+    "sessions_remaining": 11,
+    "price": 45000,
+    "wallet_balance": 10000
+   }
+  },
+  {
+   "username": "timur",
+   "role": "user",
+   "first_name": "Timur",
+   "last_name": "Ospanov",
+   "email": "timur@tastemir.demo",
+   "phone": "+77004445566",
+   "gender": "male",
+   "city": "Astana",
+   "fitness_level": "beginner",
+   "goal": "weight_loss",
+   "membership": {
+    "plan_name": "Basic",
+    "monthly_sessions": 8,
+    "sessions_remaining": 8,
+    "price": 25000,
+    "wallet_balance": 5000
+   }
+  }
+ ],
+ "classes": [
+  {
+   "key": "past1",
+   "day": -12,
+   "time": "07:00",
+   "title": "Boxing Basics",
+   "direction": "Boxing",
+   "trainer": "Aibek Dzhaksybekov",
+   "hall": "Hall A",
+   "level": "all",
+   "duration": 60,
+   "capacity": 12,
+   "description": "Stance, jab and footwork for every level.",
+   "city": "Almaty"
+  },
+  {
+   "key": "past2",
+   "day": -11,
+   "time": "18:00",
+   "title": "Evening Cycling",
+   "direction": "Cycling",
+   "trainer": "Madina Bekova",
+   "hall": "Cycle Studio",
+   "level": "all",
+   "duration": 45,
+   "capacity": 15,
+   "description": "Interval ride with music.",
+   "city": "Almaty"
+  },
+  {
+   "key": "past3",
+   "day": -10,
+   "time": "08:00",
+   "title": "Morning Yoga",
+   "direction": "Yoga",
+   "trainer": "Salima Nurova",
+   "hall": "Hall B",
+   "level": "beginner",
+   "duration": 75,
+   "capacity": 10,
+   "description": "Hatha flow and breathing.",
+   "city": "Almaty"
+  },
+  {
+   "key": "past4",
+   "day": -8,
+   "time": "07:00",
+   "title": "Boxing Basics",
+   "direction": "Boxing",
+   "trainer": "Aibek Dzhaksybekov",
+   "hall": "Hall A",
+   "level": "all",
+   "duration": 60,
+   "capacity": 12,
+   "description": "Stance, jab and footwork for every level.",
+   "city": "Almaty"
+  },
+  {
+   "key": "past5",
+   "day": -7,
+   "time": "19:00",
+   "title": "Dance Fit Party",
+   "direction": "Dance Fit",
+   "trainer": "Madina Bekova",
+   "hall": "Hall C",
+   "level": "all",
+   "duration": 55,
+   "capacity": 20,
+   "description": "Latin and pop choreography.",
+   "city": "Almaty"
+  },
+  {
+   "key": "past6",
+   "day": -6,
+   "time": "18:00",
+   "title": "Evening Cycling",
+   "direction": "Cycling",
+   "trainer": "Madina Bekova",
+   "hall": "Cycle Studio",
+   "level": "all",
+   "duration": 45,
+   "capacity": 15,
+   "description": "Interval ride with music.",
+   "city": "Almaty"
+  },
+  {
+   "key": "past7",
+   "day": -5,
+   "time": "07:00",
+   "title": "Boxing Sparring",
+   "direction": "Boxing",
+   "trainer": "Aibek Dzhaksybekov",
+   "hall": "Hall A",
+   "level": "intermediate",
+   "duration": 90,
+   "capacity": 8,
+   "description": "Controlled sparring in pairs.",
+   "city": "Almaty"
+  },
+  {
+   "key": "past8",
+   "day": -4,
+   "time": "10:00",
+   "title": "Pilates Core",
+   "direction": "Pilates",
+   "trainer": "Salima Nurova",
+   "hall": "Hall B",
+   "level": "all",
+   "duration": 60,
+   "capacity": 10,
+   "description": "Deep core and posture.",
+   "city": "Almaty"
+  },
+  {
+   "key": "past9",
+   "day": -3,
+   "time": "07:00",
+   "title": "Boxing Basics",
+   "direction": "Boxing",
+   "trainer": "Aibek Dzhaksybekov",
+   "hall": "Hall A",
+   "level": "all",
+   "duration": 60,
+   "capacity": 12,
+   "description": "Stance, jab and footwork for every level.",
+   "city": "Almaty"
+  },
+  {
+   "key": "past10",
+   "day": -1,
+   "time": "18:00",
+   "title": "Evening Cycling",
+   "direction": "Cycling",
+   "trainer": "Madina Bekova",
+   "hall": "Cycle Studio",
+   "level": "all",
+   "duration": 45,
+   "capacity": 15,
+   "description": "Interval ride with music.",
+   "city": "Almaty"
+  },
+  {
+   "key": "box1",
+   "day": 1,
+   "time": "07:00",
+   "title": "Boxing Basics",
+   "direction": "Boxing",
+   "trainer": "Aibek Dzhaksybekov",
+   "hall": "Hall A",
+   "level": "all",
+   "duration": 60,
+   "capacity": 12,
+   "description": "Stance, jab and footwork for every level.",
+   "trainer_genre": "hiphop",
+   "trainer_note": "Bag work today — we need a heavy beat.",
+   "city": "Almaty"
+  },
+  {
+   "key": "cyc1",
+   "day": 1,
+   "time": "18:00",
+   "title": "Evening Cycling",
+   "direction": "Cycling",
+   "trainer": "Madina Bekova",
+   "hall": "Cycle Studio",
+   "level": "all",
+   "duration": 45,
+   "capacity": 15,
+   "description": "Interval ride with music.",
+   "trainer_genre": "electronic",
+   "trainer_note": "Intervals at 130 BPM.",
+   "city": "Almaty"
+  },
+  {
+   "key": "yoga1",
+   "day": 2,
+   "time": "08:00",
+   "title": "Morning Yoga",
+   "direction": "Yoga",
+   "trainer": "Salima Nurova",
+   "hall": "Hall B",
+   "level": "beginner",
+   "duration": 75,
+   "capacity": 10,
+   "description": "Hatha flow and breathing.",
+   "city": "Almaty"
+  },
+  {
+   "key": "str1",
+   "day": 2,
+   "time": "18:00",
+   "title": "Strength Lab",
+   "direction": "Strength",
+   "trainer": "Aibek Dzhaksybekov",
+   "hall": "Gym",
+   "level": "intermediate",
+   "duration": 90,
+   "capacity": 3,
+   "description": "Small group barbell training — only 3 places.",
+   "city": "Almaty"
+  },
+  {
+   "key": "dance1",
+   "day": 3,
+   "time": "19:00",
+   "title": "Dance Fit Party",
+   "direction": "Dance Fit",
+   "trainer": "Madina Bekova",
+   "hall": "Hall C",
+   "level": "all",
+   "duration": 55,
+   "capacity": 20,
+   "description": "Latin and pop choreography.",
+   "city": "Shymkent"
+  },
+  {
+   "key": "pil1",
+   "day": 4,
+   "time": "10:00",
+   "title": "Pilates Core",
+   "direction": "Pilates",
+   "trainer": "Salima Nurova",
+   "hall": "Hall B",
+   "level": "all",
+   "duration": 60,
+   "capacity": 10,
+   "description": "Deep core and posture.",
+   "city": "Astana"
+  },
+  {
+   "key": "box2",
+   "day": 5,
+   "time": "10:00",
+   "title": "Weekend Boxing",
+   "direction": "Boxing",
+   "trainer": "Aibek Dzhaksybekov",
+   "hall": "Hall A",
+   "level": "all",
+   "duration": 60,
+   "capacity": 12,
+   "description": "Technique and conditioning.",
+   "city": "Almaty"
+  },
+  {
+   "key": "yoga2",
+   "day": 6,
+   "time": "10:00",
+   "title": "Sunday Stretch",
+   "direction": "Yoga",
+   "trainer": "Salima Nurova",
+   "hall": "Hall B",
+   "level": "all",
+   "duration": 60,
+   "capacity": 10,
+   "description": "Slow flow and recovery.",
+   "city": "Astana"
+  }
+ ],
+ "bookings": [
+  {
+   "user": "aigerim",
+   "classes": [
+    "past1",
+    "past2",
+    "past3",
+    "past4",
+    "past5",
+    "past6",
+    "past7",
+    "past8",
+    "past9",
+    "past10"
+   ],
+   "attended": true
+  },
+  {
+   "user": "arman",
+   "classes": [
+    "past1",
+    "past4",
+    "past7",
+    "past9"
+   ],
+   "attended": true
+  },
+  {
+   "user": "arman",
+   "classes": [
+    "past6"
+   ],
+   "attended": false
+  },
+  {
+   "user": "demo_user",
+   "classes": [
+    "past10"
+   ],
+   "attended": true
+  },
+  {
+   "user": "timur",
+   "classes": [
+    "past9"
+   ]
+  },
+  {
+   "user": "aigerim",
+   "classes": [
+    "cyc1",
+    "box1",
+    "str1"
+   ]
+  },
+  {
+   "user": "arman",
+   "classes": [
+    "cyc1",
+    "box1",
+    "str1"
+   ]
+  },
+  {
+   "user": "demo_user",
+   "classes": [
+    "cyc1",
+    "yoga1"
+   ]
+  },
+  {
+   "user": "timur",
+   "classes": [
+    "cyc1",
+    "str1",
+    "dance1"
+   ]
+  }
+ ],
+ "music_votes": [
+  {
+   "user": "demo_user",
+   "class": "cyc1",
+   "genre": "pop"
+  },
+  {
+   "user": "timur",
+   "class": "cyc1",
+   "genre": "pop"
+  },
+  {
+   "user": "arman",
+   "class": "cyc1",
+   "genre": "rock"
+  },
+  {
+   "user": "arman",
+   "class": "box1",
+   "genre": "hiphop"
+  }
+ ],
+ "dj_picks": [
+  {
+   "class": "box1",
+   "user": "aigerim",
+   "genre": "rock"
+  }
+ ],
+ "tracks": [
+  {
+   "class": "cyc1",
+   "user": "arman",
+   "artist": "Daft Punk",
+   "title": "Harder, Better, Faster, Stronger",
+   "likes": [
+    "aigerim",
+    "timur"
+   ]
+  },
+  {
+   "class": "cyc1",
+   "user": "demo_user",
+   "artist": "Dua Lipa",
+   "title": "Levitating",
+   "likes": [
+    "timur"
+   ]
+  },
+  {
+   "class": "box1",
+   "user": "aigerim",
+   "artist": "Eminem",
+   "title": "Till I Collapse",
+   "likes": [
+    "arman"
+   ]
+  }
+ ]
+}
