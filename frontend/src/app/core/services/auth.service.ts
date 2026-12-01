@@ -70,6 +70,14 @@ export class AuthService {
   getUsername(): string | null  { return localStorage.getItem('username'); }
   isLoggedIn(): boolean         { return !!this.getToken(); }
   isAdmin(): boolean            { return this.getRole() === 'admin'; }
+  isTrainer(): boolean          { return this.getRole() === 'trainer'; }
+
+  /** Куда вести после входа, в зависимости от роли */
+  homeRoute(): string[] {
+    if (this.isAdmin()) return ['/admin/classes'];
+    if (this.isTrainer()) return ['/trainer'];
+    return ['/schedule'];
+  }
 
   private clearSession(): void {
     localStorage.clear();

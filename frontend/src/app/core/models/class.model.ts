@@ -52,18 +52,48 @@ export interface UserProfile {
   bookings_total: number;
   bookings_active: number;
   bookings_cancelled: number;
+  bookings_attended?: number;
 }
 
 export interface MusicOption {
   genre: string;
   label: string;
-  votes: number;
+  votes: number;    // сколько человек проголосовало
+  points: number;   // сумма голосов с учётом веса уровня
 }
 
+/** Уровень клиента по числу посещений: rookie ×1, athlete ×2, legend ×3 */
+export interface AthleteLevel {
+  key: 'rookie' | 'athlete' | 'legend';
+  visits: number;
+  weight: number;
+  next_at: number | null;
+}
+
+export interface PlaylistTrack {
+  id: number;
+  artist: string;
+  title: string;
+  likes: number;
+  liked_by_me: boolean;
+  mine: boolean;
+  by: string;
+}
+
+/** Всё о музыке занятия («Музыкальная комната») */
 export interface MusicSummary {
   options: MusicOption[];
   my_vote: string | null;
   total_votes: number;
+  total_points: number;
   leading: string | null;
   voting_open: boolean;
+  is_booked: boolean;
+  my_level: AthleteLevel;
+  trainer_pick: { genre: string | null; note: string };
+  dj: { name: string; visits: number; level: AthleteLevel['key']; is_me: boolean; genre: string | null } | null;
+  final: { genre: string | null; source: 'dj' | 'vote' | 'trainer' | null };
+  playlist: PlaylistTrack[];
+  can_suggest: boolean;
+  max_tracks: number;
 }

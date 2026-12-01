@@ -98,6 +98,24 @@ export class ClassesService {
     return this.http.delete<MusicSummary>(`${this.API}/classes/${classId}/music/`);
   }
 
+  /** DJ занятия выбирает стиль (null — отдать решение голосованию) */
+  djPick(classId: number, genre: string | null): Observable<MusicSummary> {
+    return this.http.post<MusicSummary>(`${this.API}/classes/${classId}/music/dj/`, { genre });
+  }
+
+  addTrack(classId: number, artist: string, title: string): Observable<MusicSummary> {
+    return this.http.post<MusicSummary>(`${this.API}/classes/${classId}/music/tracks/`, { artist, title });
+  }
+
+  likeTrack(classId: number, trackId: number, like: boolean): Observable<MusicSummary> {
+    const url = `${this.API}/classes/${classId}/music/tracks/${trackId}/like/`;
+    return like ? this.http.post<MusicSummary>(url, {}) : this.http.delete<MusicSummary>(url);
+  }
+
+  removeTrack(classId: number, trackId: number): Observable<MusicSummary> {
+    return this.http.delete<MusicSummary>(`${this.API}/classes/${classId}/music/tracks/${trackId}/`);
+  }
+
   getProfile(): Observable<UserProfile> {
     return this.http.get<UserProfile>(`${this.API}/profile/`);
   }
@@ -153,12 +171,25 @@ export class ClassesService {
   }
 
   cancelBooking(classId: number): Observable<void> {
-    const bookingId = this.bookingIdByClassId.get(classId);
-    if (!bookingId) {
-      return throwError(() => new Error('Booking id not found for class.'));
-    }
+    const knownId = this.bookingIdByClassId.get(classId);
 
-    return this.http.post(`${this.API}/cancel/${bookingId}/`, {}).pipe(
+    // If the booking id is not in memory (page was opened a while ago, another tab changed
+    // something, the first load of bookings failed...), ask the server instead of giving up.
+    const bookingId$: Observable<number> = knownId
+      ? of(knownId)
+      : this.http.get<ApiBooking[]>(`${this.API}/my-bookings/`).pipe(
+          map((bookings) => {
+            this.syncBookings(bookings);
+            const id = this.bookingIdByClassId.get(classId);
+            if (!id) {
+              throw new Error('NO_ACTIVE_BOOKING');
+            }
+            return id;
+          })
+        );
+
+    return bookingId$.pipe(
+      switchMap((bookingId) => this.http.post(`${this.API}/cancel/${bookingId}/`, {})),
       map(() => {
         this.bookingIdByClassId.delete(classId);
         this.bookedClassIds.delete(classId);
@@ -180,7 +211,7 @@ export class ClassesService {
         );
 
         if (!trainer) {
-          return throwError(() => new Error('Trainer not found. Use exact trainer name from trainers list.'));
+          return throwError(() => new Error('TRAINER_NOT_FOUND'));
         }
 
         const datetime = this.combineDateAndTime(newClass.date, newClass.time);
@@ -258,7 +289,9 @@ export class ClassesService {
   private combineDateAndTime(date: string, time: string): string {
     const safeDate = date || new Date().toISOString().split('T')[0];
     const safeTime = time || '07:00';
-    return `${safeDate}T${safeTime}:00`;
+    // Админ вводит местное время. Переводим его в UTC с явной зоной (…Z),
+    // чтобы сервер точно понял, какое это время.
+    return new Date(`${safeDate}T${safeTime}:00`).toISOString();
   }
 
   private syncBookings(bookings: ApiBooking[]): void {
