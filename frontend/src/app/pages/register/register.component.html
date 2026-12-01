@@ -1,0 +1,131 @@
+<div class="auth-page">
+    <div class="auth-card">
+      <div class="auth-logo">TasTemir</div>
+      <h1>{{ 'register.title' | t }}</h1>
+      <p class="subtitle">{{ 'register.subtitle' | t }}</p>
+  
+      @if (errorMessage) {
+        <div class="error-box">{{ errorMessage }}</div>
+      }
+  
+      <form (ngSubmit)="onSubmit()">
+        <div class="field">
+          <label for="username">{{ 'register.username' | t }}</label>
+          <input
+            id="username"
+            type="text"
+            [(ngModel)]="form.username"
+            name="username"
+            [placeholder]="'register.usernamePh' | t"
+            required
+          />
+        </div>
+  
+        <div class="field">
+          <label for="email">{{ 'register.email' | t }}</label>
+          <input
+            id="email"
+            type="email"
+            [(ngModel)]="form.email"
+            name="email"
+            placeholder="your@email.com"
+            required
+          />
+        </div>
+  
+        <div class="field-row">
+          <div class="field">
+            <label for="first_name">{{ 'register.firstName' | t }}</label>
+            <input id="first_name" type="text" [(ngModel)]="form.first_name" name="first_name" required />
+          </div>
+          <div class="field">
+            <label for="last_name">{{ 'register.lastName' | t }}</label>
+            <input id="last_name" type="text" [(ngModel)]="form.last_name" name="last_name" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="phone">{{ 'register.phone' | t }}</label>
+          <input id="phone" type="tel" [(ngModel)]="form.phone" name="phone" placeholder="+7 700 123 45 67" required />
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="gender">{{ 'register.gender' | t }}</label>
+            <select id="gender" [(ngModel)]="form.gender" name="gender">
+              <option value="not_specified">{{ 'gender.not_specified' | t }}</option>
+              <option value="female">{{ 'gender.female' | t }}</option>
+              <option value="male">{{ 'gender.male' | t }}</option>
+              <option value="other">{{ 'gender.other' | t }}</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="birth_date">{{ 'register.birthDate' | t }}</label>
+            <input id="birth_date" type="date" [(ngModel)]="form.birth_date" name="birth_date" [max]="today" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="city">{{ 'register.city' | t }}</label>
+          <input id="city" type="text" [(ngModel)]="form.city" name="city" [placeholder]="'register.cityPh' | t" />
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="fitness_level">{{ 'register.level' | t }}</label>
+            <select id="fitness_level" [(ngModel)]="form.fitness_level" name="fitness_level">
+              <option value="">{{ 'common.notSet' | t }}</option>
+              <option value="beginner">{{ 'level.beginner' | t }}</option>
+              <option value="intermediate">{{ 'level.intermediate' | t }}</option>
+              <option value="advanced">{{ 'level.advanced' | t }}</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="goal">{{ 'register.goal' | t }}</label>
+            <select id="goal" [(ngModel)]="form.goal" name="goal">
+              <option value="">{{ 'common.notSet' | t }}</option>
+              <option value="weight_loss">{{ 'goal.weight_loss' | t }}</option>
+              <option value="muscle_gain">{{ 'goal.muscle_gain' | t }}</option>
+              <option value="endurance">{{ 'goal.endurance' | t }}</option>
+              <option value="flexibility">{{ 'goal.flexibility' | t }}</option>
+              <option value="general_fitness">{{ 'goal.general_fitness' | t }}</option>
+            </select>
+          </div>
+        </div>
+
+
+  
+        <div class="field">
+          <label for="password">{{ 'register.password' | t }}</label>
+          <input
+            id="password"
+            type="password"
+            [(ngModel)]="form.password"
+            name="password"
+            [placeholder]="'register.passwordPh' | t"
+            required
+          />
+        </div>
+  
+        <div class="field">
+          <label for="confirmPassword">{{ 'register.confirm' | t }}</label>
+          <input
+            id="confirmPassword"
+            type="password"
+            [(ngModel)]="confirmPassword"
+            name="confirmPassword"
+            [placeholder]="'register.confirmPh' | t"
+            required
+          />
+        </div>
+  
+        <button type="submit" class="btn-primary" [disabled]="loading">
+          {{ (loading ? 'register.submitting' : 'register.submit') | t }}
+        </button>
+      </form>
+  
+      <p class="switch-link">
+        {{ 'register.haveAccount' | t }} <a routerLink="/login">{{ 'register.signIn' | t }}</a>
+      </p>
+    </div>
+  </div>

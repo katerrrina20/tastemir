@@ -1,0 +1,154 @@
+<div class="profile-page">
+  <div class="empty-note" *ngIf="loading">{{ 'profile.loading' | t }}</div>
+  <div class="error-note" *ngIf="loadError">
+    {{ loadError }} <button class="link-btn" (click)="loadProfile()">{{ 'common.retry' | t }}</button>
+  </div>
+
+  <ng-container *ngIf="profile">
+    <div class="profile-card">
+      <div class="avatar">{{ initials }}</div>
+
+      <div class="profile-info">
+        <p class="eyebrow">{{ 'profile.eyebrow' | t }}</p>
+        <h1>{{ fullName }}</h1>
+        <p class="role">&#64;{{ profile.username }} · {{ 'profile.role' | t }}: {{ 'profile.role.' + profile.role | t }}</p>
+      </div>
+
+      <button class="edit-btn" *ngIf="!editing" (click)="startEdit()">{{ 'profile.edit' | t }}</button>
+    </div>
+
+    <p class="success-note" *ngIf="saveSuccess && !editing">{{ 'profile.updated' | t }}</p>
+
+    <section class="membership-card" *ngIf="profile.role === 'user'">
+      <div class="membership-heading">
+        <div>
+          <p class="eyebrow">АБОНЕМЕНТ TASTETEMIR</p>
+          <h2>Мой абонемент</h2>
+          <p class="membership-month">Баланс счёта: <strong>{{ profile.wallet_balance || '0.00' }} ₸</strong></p>
+        </div>
+        <div class="membership-count" *ngIf="profile.monthly_sessions > 0">
+          <strong>{{ profile.sessions_remaining }}</strong>
+          <span>занятий осталось</span>
+        </div>
+      </div>
+
+      <div class="current-plan" *ngIf="profile.monthly_sessions > 0">
+        <div><span>Текущий тариф</span><strong>{{ profile.membership_plan_name || (profile.monthly_sessions + ' занятий') }}</strong></div>
+        <div><span>Всего занятий</span><strong>{{ profile.monthly_sessions }}</strong></div>
+        <div><span>Использовано</span><strong>{{ profile.sessions_used }}</strong></div>
+        <div><span>Стоимость</span><strong>{{ profile.membership_price | number }} ₸</strong></div>
+      </div>
+      <p class="membership-note" *ngIf="profile.monthly_sessions === 0">У вас пока нет активного абонемента. Выберите подходящий тариф ниже.</p>
+
+      <div class="membership-progress" *ngIf="profile.monthly_sessions > 0">
+        <div class="membership-progress-fill" [style.width.%]="profile.monthly_sessions ? (profile.sessions_used / profile.monthly_sessions * 100) : 0"></div>
+      </div>
+      <div class="membership-legend" *ngIf="profile.monthly_sessions > 0">
+        <span>Использовано: {{ profile.sessions_used }}</span><span>Всего: {{ profile.monthly_sessions }}</span>
+      </div>
+
+      <div class="plan-area">
+        <h3>Выберите тариф</h3>
+        <div class="plans-grid">
+          <article class="plan-option" *ngFor="let plan of plans" [class.selected]="selectedPlan?.id === plan.id">
+            <span class="plan-name">{{ plan.name }}</span>
+            <strong class="plan-sessions">{{ plan.sessions }} занятий</strong>
+            <strong class="plan-price">{{ plan.price | number }} ₸</strong>
+            <button class="edit-btn plan-btn" (click)="selectPlan(plan)">Выбрать тариф</button>
+          </article>
+        </div>
+
+        <div class="payment-panel" *ngIf="selectedPlan && purchaseStep === 'topup'">
+          <h3>Пополнение счёта</h3>
+          <p>Вы выбрали тариф <strong>{{ selectedPlan.name }}</strong> — {{ selectedPlan.sessions }} занятий за {{ selectedPlan.price | number }} ₸.</p>
+          <p>Текущий баланс: <strong>{{ profile.wallet_balance || '0.00' }} ₸</strong></p>
+          <label>Сумма пополнения, ₸
+            <input type="number" min="1" step="1" [(ngModel)]="topUpAmount" name="topUpAmount" />
+          </label>
+          <p class="payment-hint">Для покупки тарифа необходимо ещё {{ requiredTopUp | number }} ₸.</p>
+          <button class="edit-btn" (click)="topUp()" [disabled]="paymentBusy || topUpAmount <= 0">{{ paymentBusy ? 'Обработка...' : 'Пополнить счёт' }}</button>
+          <button class="ghost-btn" (click)="backToPlans()">Назад к тарифам</button>
+        </div>
+
+        <div class="payment-panel" *ngIf="selectedPlan && purchaseStep === 'confirm'">
+          <h3>Покупка абонемента</h3>
+          <p>{{ paymentSuccess }}</p>
+          <p>Тариф: <strong>{{ selectedPlan.name }} — {{ selectedPlan.sessions }} занятий</strong></p>
+          <p>К оплате: <strong>{{ selectedPlan.price | number }} ₸</strong></p>
+          <p>Баланс после покупки: <strong>{{ profile.wallet_balance | number }} ₸</strong></p>
+          <button class="edit-btn" (click)="buyMembership()" [disabled]="paymentBusy || requiredTopUp > 0">{{ paymentBusy ? 'Обработка...' : 'Купить абонемент' }}</button>
+          <button class="ghost-btn" (click)="backToPlans()">Отмена</button>
+        </div>
+        <p class="error-note" *ngIf="paymentError">{{ paymentError }}</p>
+        <p class="success-note" *ngIf="paymentSuccess && purchaseStep === 'plans'">{{ paymentSuccess }}</p>
+      </div>
+    </section>
+
+    <section class="details-card" *ngIf="!editing">
+      <h2>{{ 'profile.personal' | t }}</h2>
+      <dl class="details-grid">
+        <div><dt>{{ 'profile.email' | t }}</dt><dd>{{ profile.email || '—' }}</dd></div>
+        <div><dt>{{ 'profile.phone' | t }}</dt><dd>{{ profile.phone || '—' }}</dd></div>
+        <div><dt>{{ 'profile.gender' | t }}</dt><dd>{{ label('gender', profile.gender) }}</dd></div>
+        <div><dt>{{ 'profile.age' | t }}</dt><dd>{{ profile.age !== null ? profile.age : '—' }}</dd></div>
+        <div><dt>{{ 'profile.birthDate' | t }}</dt><dd>{{ profile.birth_date | ldate }}</dd></div>
+        <div><dt>{{ 'profile.city' | t }}</dt><dd>{{ profile.city || '—' }}</dd></div>
+        <div><dt>{{ 'profile.level' | t }}</dt><dd>{{ label('level', profile.fitness_level) }}</dd></div>
+        <div><dt>{{ 'profile.goal' | t }}</dt><dd>{{ label('goal', profile.goal) }}</dd></div>
+        <div><dt>{{ 'profile.memberSince' | t }}</dt><dd>{{ profile.date_joined | ldate }}</dd></div>
+      </dl>
+    </section>
+
+    <section class="details-card" *ngIf="editing">
+      <h2>{{ 'profile.editTitle' | t }}</h2>
+      <div class="form-grid">
+        <label>{{ 'profile.firstName' | t }}<input [(ngModel)]="form.first_name" name="first_name" /></label>
+        <label>{{ 'profile.lastName' | t }}<input [(ngModel)]="form.last_name" name="last_name" /></label>
+        <label>{{ 'profile.email' | t }}<input type="email" [(ngModel)]="form.email" name="email" /></label>
+        <label>{{ 'profile.phone' | t }}<input type="tel" [(ngModel)]="form.phone" name="phone" placeholder="+7 700 123 45 67" /></label>
+        <label>{{ 'profile.gender' | t }}
+          <select [(ngModel)]="form.gender" name="gender">
+            <option value="not_specified">{{ 'gender.not_specified' | t }}</option>
+            <option value="female">{{ 'gender.female' | t }}</option>
+            <option value="male">{{ 'gender.male' | t }}</option>
+            <option value="other">{{ 'gender.other' | t }}</option>
+          </select>
+        </label>
+        <label>{{ 'profile.birthDate' | t }}<input type="date" [(ngModel)]="form.birth_date" name="birth_date" [max]="today" /></label>
+        <label>{{ 'profile.city' | t }}<input [(ngModel)]="form.city" name="city" /></label>
+        <label>{{ 'profile.level' | t }}
+          <select [(ngModel)]="form.fitness_level" name="fitness_level">
+            <option value="">{{ 'common.notSet' | t }}</option>
+            <option value="beginner">{{ 'level.beginner' | t }}</option>
+            <option value="intermediate">{{ 'level.intermediate' | t }}</option>
+            <option value="advanced">{{ 'level.advanced' | t }}</option>
+          </select>
+        </label>
+        <label>{{ 'profile.goal' | t }}
+          <select [(ngModel)]="form.goal" name="goal">
+            <option value="">{{ 'common.notSet' | t }}</option>
+            <option value="weight_loss">{{ 'goal.weight_loss' | t }}</option>
+            <option value="muscle_gain">{{ 'goal.muscle_gain' | t }}</option>
+            <option value="endurance">{{ 'goal.endurance' | t }}</option>
+            <option value="flexibility">{{ 'goal.flexibility' | t }}</option>
+            <option value="general_fitness">{{ 'goal.general_fitness' | t }}</option>
+          </select>
+        </label>
+      </div>
+
+      <p class="error-note" *ngIf="saveError">{{ saveError }}</p>
+
+      <div class="actions">
+        <button class="edit-btn" (click)="save()" [disabled]="saving">{{ (saving ? 'profile.saving' : 'profile.save') | t }}</button>
+        <button class="ghost-btn" (click)="cancelEdit()" [disabled]="saving">{{ 'common.cancel' | t }}</button>
+      </div>
+    </section>
+
+    <div class="stats-grid">
+      <div class="stat-card"><h3>{{ profile.bookings_active }}</h3><p>{{ 'profile.active' | t }}</p></div>
+      <div class="stat-card"><h3>{{ profile.bookings_total }}</h3><p>{{ 'profile.total' | t }}</p></div>
+      <div class="stat-card"><h3>{{ profile.bookings_cancelled }}</h3><p>{{ 'profile.cancelled' | t }}</p></div>
+      <div class="stat-card"><h3>{{ profile.bookings_attended ?? 0 }}</h3><p>{{ 'profile.attended' | t }}</p></div>
+    </div>
+  </ng-container>
+</div>

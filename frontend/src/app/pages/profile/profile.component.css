@@ -1,0 +1,235 @@
+.profile-page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 36px 20px 48px;
+  }
+  
+  .profile-card {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    padding: 26px;
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    background: var(--card-gradient);
+    box-shadow: var(--shadow);
+  }
+  
+  .avatar {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--accent-dim);
+    color: var(--accent);
+    border: 1px solid var(--border-accent);
+    font-size: 2rem;
+    font-weight: 800;
+  }
+  
+  .eyebrow {
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    font-size: 12px;
+    margin-bottom: 8px;
+  }
+  
+  .profile-info h1 {
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    line-height: 0.95;
+  }
+  
+  .role {
+    color: var(--text-soft);
+    margin-top: 12px;
+  }
+  
+  .stats-grid {
+    margin-top: 22px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+  
+  .stat-card {
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 22px;
+    background: var(--surface-1);
+  }
+  
+  .stat-card h3 {
+    font-size: 1.7rem;
+    margin-bottom: 10px;
+  }
+  
+  .stat-card p {
+    color: var(--text-soft);
+  }
+  
+  @media (max-width: 700px) {
+    .profile-card {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  
+    .stats-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+.profile-card { position: relative; }
+
+.edit-btn {
+  margin-left: auto;
+  border: none;
+  border-radius: 12px;
+  padding: 12px 20px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+.edit-btn:disabled { opacity: 0.6; cursor: default; }
+
+.ghost-btn {
+  border: 1px solid var(--border-accent);
+  background: transparent;
+  color: var(--text);
+  border-radius: 12px;
+  padding: 12px 20px;
+  cursor: pointer;
+}
+
+.link-btn { background: none; border: none; color: var(--accent); cursor: pointer; text-decoration: underline; }
+
+.details-card {
+  margin-top: 22px;
+  padding: 26px;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background: var(--surface-1);
+}
+.details-card h2 { margin-bottom: 18px; }
+
+.details-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px 24px;
+}
+.details-grid dt {
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 4px;
+}
+.details-grid dd { font-size: 1.02rem; word-break: break-word; }
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.form-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.form-grid input,
+.form-grid select {
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: var(--bg3);
+  color: var(--text);
+  border: 1px solid var(--border);
+  outline: none;
+  font-size: 0.95rem;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.form-grid input:focus,
+.form-grid select:focus { border-color: var(--accent); }
+
+.actions { display: flex; gap: 12px; margin-top: 20px; }
+
+.error-note { margin-top: 14px; color: var(--danger); }
+.success-note { margin-top: 14px; color: var(--accent); }
+.empty-note { color: var(--muted); }
+
+@media (max-width: 800px) {
+  .details-grid, .form-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 520px) {
+  .details-grid, .form-grid { grid-template-columns: 1fr; }
+  .edit-btn { margin-left: 0; }
+}
+
+/* ---------- мобильный вид ---------- */
+@media (max-width: 768px) {
+  .profile-page { padding: 20px 14px 32px; }
+  .profile-card { padding: 20px; gap: 14px; }
+  .avatar { width: 72px; height: 72px; font-size: 1.6rem; }
+  .actions { flex-direction: column; }
+  .actions button { width: 100%; }
+}
+
+
+.membership-card {
+  margin-top: 22px;
+  padding: 26px;
+  border: 1px solid var(--border-accent);
+  border-radius: 24px;
+  background: linear-gradient(135deg, var(--accent-dim), var(--surface-1));
+}
+.membership-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.membership-heading h2 { margin: 0 0 6px; }
+.membership-month { color: var(--muted); font-size: .9rem; }
+.membership-count { display: flex; flex-direction: column; align-items: flex-end; }
+.membership-count strong { font-size: 2.8rem; line-height: 1; color: var(--accent); }
+.membership-count span { color: var(--muted); font-size: .85rem; }
+.membership-progress { height: 12px; overflow: hidden; border-radius: 99px; background: var(--surface-3); margin-top: 22px; }
+.membership-progress-fill { height: 100%; border-radius: inherit; background: var(--accent); transition: width .25s ease; }
+.membership-legend { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; color: var(--muted); font-size: .9rem; }
+.membership-note { margin-top: 14px; color: var(--muted); font-size: .85rem; }
+@media (max-width: 520px) { .membership-card { padding: 20px; } .membership-heading { align-items: flex-start; } }
+
+/* Membership plans and wallet checkout */
+.membership-card { margin-top: 22px; padding: 26px; border: 1px solid var(--border-accent); border-radius: 24px; background: var(--card-gradient); }
+.membership-heading { display: flex; justify-content: space-between; align-items: center; gap: 18px; }
+.membership-heading h2 { margin: 0 0 8px; }
+.membership-month { color: var(--muted); }
+.membership-month strong { color: var(--accent); }
+.membership-count { min-width: 110px; text-align: center; padding: 14px; border-radius: 18px; background: var(--accent-dim); }
+.membership-count strong { display: block; font-size: 2rem; color: var(--accent); }
+.membership-count span, .current-plan span { display: block; color: var(--muted); font-size: .82rem; }
+.current-plan { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 20px 0; }
+.current-plan > div { padding: 14px; border: 1px solid var(--border); border-radius: 14px; }
+.current-plan strong { display: block; margin-top: 6px; }
+.membership-progress { height: 9px; border-radius: 99px; background: var(--surface-3); overflow: hidden; margin-top: 18px; }
+.membership-progress-fill { height: 100%; background: var(--accent); border-radius: inherit; transition: width .25s ease; }
+.membership-legend { display: flex; justify-content: space-between; color: var(--muted); font-size: .85rem; margin-top: 8px; }
+.plan-area { margin-top: 24px; }
+.plan-area h3 { margin-bottom: 14px; }
+.plans-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.plan-option { display: flex; flex-direction: column; gap: 10px; padding: 18px; border: 1px solid var(--border); border-radius: 17px; background: var(--surface-1); }
+.plan-option.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.plan-name { color: var(--accent); font-size: .8rem; text-transform: uppercase; letter-spacing: .12em; }
+.plan-sessions { font-size: 1.15rem; }
+.plan-price { font-size: 1.35rem; }
+.plan-btn { margin: 4px 0 0; width: 100%; padding: 10px; }
+.payment-panel { margin-top: 18px; padding: 20px; border: 1px solid var(--border-accent); border-radius: 17px; background: var(--surface-1); }
+.payment-panel h3 { margin-bottom: 12px; }
+.payment-panel p { margin: 8px 0; color: var(--muted); }
+.payment-panel label { display: flex; flex-direction: column; gap: 7px; margin: 14px 0; color: var(--muted); }
+.payment-panel input { max-width: 320px; border: 1px solid var(--border); border-radius: 10px; padding: 12px; background: var(--bg3); color: var(--text); }
+.payment-hint { font-size: .88rem; }
+.payment-panel .ghost-btn { margin-left: 8px; }
+@media (max-width: 850px) { .plans-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .current-plan { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 520px) { .plans-grid, .current-plan { grid-template-columns: 1fr 1fr; } .membership-heading { align-items: flex-start; } .membership-card { padding: 18px; } .payment-panel .ghost-btn { margin: 10px 0 0; } }

@@ -1,0 +1,45 @@
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-logo">TasTemir</div>
+    <h1>{{ 'login.title' | t }}</h1>
+    <p class="subtitle">{{ 'login.subtitle' | t }}</p>
+
+    @if (errorMessage) {
+      <div class="error-box">{{ errorMessage }}</div>
+    }
+
+    <form (ngSubmit)="onSubmit()">
+      <div class="field">
+        <label for="username">{{ 'login.username' | t }}</label>
+        <input
+          id="username"
+          type="text"
+          [(ngModel)]="form.username"
+          name="username"
+          [placeholder]="'login.usernamePh' | t"
+          required
+        />
+      </div>
+
+      <div class="field">
+        <label for="password">{{ 'login.password' | t }}</label>
+        <input
+          id="password"
+          type="password"
+          [(ngModel)]="form.password"
+          name="password"
+          [placeholder]="'login.passwordPh' | t"
+          required
+        />
+      </div>
+
+      <button type="submit" class="btn-primary" [disabled]="loading">
+        {{ (loading ? 'login.submitting' : 'login.submit') | t }}
+      </button>
+    </form>
+
+    <p class="switch-link">
+      {{ 'login.noAccount' | t }} <a routerLink="/register">{{ 'login.register' | t }}</a>
+    </p>
+  </div>
+</div>
