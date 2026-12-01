@@ -1,5 +1,14 @@
 export type FitnessDirection = 'Boxing' | 'Yoga' | 'Strength' | 'Cycling' | 'Pilates' | 'Dance Fit';
 export type FitnessLevel = 'all' | 'beginner' | 'intermediate' | 'advanced';
+/** Города, где есть филиалы клуба (как CITY_CHOICES в backend) */
+export const CITIES = ['Almaty', 'Astana', 'Shymkent'];
+
+/** Город и его залы — для фильтров расписания */
+export interface ClassLocation {
+  city: string;
+  halls: string[];
+}
+
 export type FitnessDayKey = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
 
 export interface FitnessClass {
@@ -8,6 +17,7 @@ export interface FitnessClass {
   direction: FitnessDirection;
   trainer: string;
   hall: string;
+  city: string;
   level: FitnessLevel;
   day: FitnessDayKey;
   dayLabel: string;

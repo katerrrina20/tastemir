@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, catchError, forkJoin, map, of, switchMap, throwError } from 'rxjs';
-import { BookingItem, FitnessClass, MusicSummary, UserProfile } from '../models/class.model';
+import { BookingItem, ClassLocation, FitnessClass, MusicSummary, UserProfile } from '../models/class.model';
 
 interface ApiFitnessClass {
   id: number;
@@ -11,6 +11,7 @@ interface ApiFitnessClass {
   capacity: number;
   direction: string;
   hall?: string;
+  city?: string;
   level?: string;
   duration?: number;
   trainer: number;
@@ -49,9 +50,16 @@ export class ClassesService {
 
   constructor(private http: HttpClient) {}
 
-  getClasses(): Observable<FitnessClass[]> {
+  /**
+   * Расписание. Город и зал фильтруются на сервере: /api/classes/?city=Almaty&hall=Main%20Hall
+   */
+  getClasses(filters: { city?: string; hall?: string } = {}): Observable<FitnessClass[]> {
+    const params: Record<string, string> = {};
+    if (filters.city) params['city'] = filters.city;
+    if (filters.hall) params['hall'] = filters.hall;
+
     return forkJoin({
-      classes: this.http.get<ApiFitnessClass[]>(`${this.API}/classes/`),
+      classes: this.http.get<ApiFitnessClass[]>(`${this.API}/classes/`, { params }),
       bookings: this.http.get<ApiBooking[]>(`${this.API}/my-bookings/`).pipe(catchError(() => of([])))
     }).pipe(
       map(({ classes, bookings }) => {
@@ -81,6 +89,11 @@ export class ClassesService {
       { value: 'intermediate', label: 'Intermediate' },
       { value: 'advanced', label: 'Advanced' }
     ];
+  }
+
+  /** Города и залы, где есть занятия (для выпадающих списков) */
+  getLocations(): Observable<ClassLocation[]> {
+    return this.http.get<ClassLocation[]>(`${this.API}/classes/locations/`);
   }
 
   getHalls(): string[] {
@@ -239,6 +252,7 @@ export class ClassesService {
           capacity: newClass.capacity,
           direction: newClass.direction,
           hall: newClass.hall.trim(),
+          city: newClass.city,
           level: newClass.level,
           duration: newClass.duration,
           trainer: trainer.id
@@ -287,6 +301,7 @@ export class ClassesService {
       direction: item.direction as FitnessClass['direction'],
       trainer: item.trainer_name,
       hall: item.hall || 'Main hall',
+      city: item.city || 'Almaty',
       level: (item.level || 'all') as FitnessClass['level'],
       day,
       dayLabel,

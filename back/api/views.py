@@ -53,9 +53,35 @@ def register(request):
 @api_view(['GET'])
 @permission_classes([AllowAny])
 def public_classes(request):
+    """Расписание. Можно отфильтровать на сервере: /api/classes/?city=Almaty&hall=Hall%20A"""
     classes = FitnessClass.objects.select_related('trainer').all()
+
+    city = request.query_params.get('city', '').strip()
+    if city:
+        if city not in dict(FitnessClass.CITY_CHOICES):
+            return Response({'error': 'Unknown city.'}, status=status.HTTP_400_BAD_REQUEST)
+        classes = classes.filter(city=city)
+
+    hall = request.query_params.get('hall', '').strip()
+    if hall:
+        classes = classes.filter(hall__iexact=hall)
+
     serializer = FitnessClassSerializer(classes, many=True)
     return Response(serializer.data)
+
+
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def class_locations(request):
+    """Города и залы для фильтров: [{"city": "Almaty", "halls": ["Hall A", ...]}, ...]"""
+    halls_by_city = {}
+    for city, hall in FitnessClass.objects.values_list('city', 'hall').distinct():
+        if hall:
+            halls_by_city.setdefault(city, set()).add(hall)
+    return Response([
+        {'city': city, 'halls': sorted(halls_by_city.get(city, []))}
+        for city, _ in FitnessClass.CITY_CHOICES
+    ])
 
 
 @api_view(['GET'])

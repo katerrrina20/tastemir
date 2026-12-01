@@ -365,7 +365,14 @@ const en: Dict = {
   "music.err.notBooked": "Only people signed up for the class can vote.",
   "music.err.notDj": "Only the DJ of this class can choose the music.",
   "music.err.maxTracks": "You can suggest up to 2 tracks for one class.",
-  "music.err.duplicate": "This track is already in the playlist."
+  "music.err.duplicate": "This track is already in the playlist.",
+
+  // города (фильтр расписания)
+  "city.Almaty": "Almaty",
+  "city.Astana": "Astana",
+  "city.Shymkent": "Shymkent",
+  "schedule.allCities": "All cities",
+  "admin.city": "City"
 };
 
 /* ============================== РУССКИЙ ============================== */
@@ -716,7 +723,14 @@ const ru: Dict = {
   "music.err.notBooked": "Голосовать могут только записавшиеся на занятие.",
   "music.err.notDj": "Выбирать музыку может только DJ занятия.",
   "music.err.maxTracks": "На одно занятие можно предложить не больше 2 треков.",
-  "music.err.duplicate": "Этот трек уже есть в плейлисте."
+  "music.err.duplicate": "Этот трек уже есть в плейлисте.",
+
+  // города (фильтр расписания)
+  "city.Almaty": "Алматы",
+  "city.Astana": "Астана",
+  "city.Shymkent": "Шымкент",
+  "schedule.allCities": "Все города",
+  "admin.city": "Город"
 };
 
 /* ============================== ҚАЗАҚША ============================== */
@@ -1067,7 +1081,14 @@ const kk: Dict = {
   "music.err.notBooked": "Тек сабаққа жазылғандар дауыс бере алады.",
   "music.err.notDj": "Музыканы тек сабақтың DJ-і таңдай алады.",
   "music.err.maxTracks": "Бір сабаққа 2 тректен артық ұсынуға болмайды.",
-  "music.err.duplicate": "Бұл трек плейлистте бар."
+  "music.err.duplicate": "Бұл трек плейлистте бар.",
+
+  // города (фильтр расписания)
+  "city.Almaty": "Алматы",
+  "city.Astana": "Астана",
+  "city.Shymkent": "Шымкент",
+  "schedule.allCities": "Барлық қалалар",
+  "admin.city": "Қала"
 };
 
 export const DICTIONARY: Record<Lang, Dict> = { en, ru, kk };

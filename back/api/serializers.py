@@ -180,7 +180,7 @@ class FitnessClassSerializer(serializers.ModelSerializer):
     class Meta:
         model = FitnessClass
         fields = ['id', 'title', 'description', 'datetime', 'capacity',
-                  'direction', 'hall', 'level', 'duration', 'trainer', 'trainer_name', 'booked_count']
+                  'direction', 'hall', 'city', 'level', 'duration', 'trainer', 'trainer_name', 'booked_count']
 
 class BookingSerializer(serializers.ModelSerializer):
     class_title = serializers.CharField(source='fitness_class.title', read_only=True)

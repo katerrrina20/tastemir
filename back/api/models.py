@@ -105,6 +105,13 @@ class FitnessClass(models.Model):
     capacity = models.PositiveIntegerField()
     direction = models.CharField(max_length=100, choices=DIRECTION_CHOICES)
     hall = models.CharField(max_length=100, blank=True, default='')
+    # город филиала клуба — по нему и по залу можно фильтровать расписание
+    CITY_CHOICES = (
+        ('Almaty', 'Almaty'),
+        ('Astana', 'Astana'),
+        ('Shymkent', 'Shymkent'),
+    )
+    city = models.CharField(max_length=50, choices=CITY_CHOICES, default='Almaty')
     level = models.CharField(max_length=20, choices=LEVEL_CHOICES, default='all')
     duration = models.PositiveIntegerField(default=50)
 

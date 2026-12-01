@@ -17,8 +17,8 @@ class TrainerAdmin(admin.ModelAdmin):
 
 @admin.register(FitnessClass)
 class FitnessClassAdmin(admin.ModelAdmin):
-    list_display = ('title', 'direction', 'level', 'trainer', 'datetime', 'duration', 'capacity')
-    list_filter = ('direction', 'level', 'trainer')
+    list_display = ('title', 'direction', 'level', 'trainer', 'city', 'hall', 'datetime', 'duration', 'capacity')
+    list_filter = ('city', 'direction', 'level', 'trainer')
     search_fields = ('title',)
     ordering = ('-datetime',)
 

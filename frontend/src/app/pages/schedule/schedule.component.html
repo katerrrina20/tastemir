@@ -30,7 +30,12 @@
       <option *ngFor="let trainer of trainers" [value]="trainer">{{ trainer === 'All' ? ('schedule.allTrainers' | t) : trainer }}</option>
     </select>
 
-    <select [(ngModel)]="selectedHall" (ngModelChange)="applyFilters()">
+    <select [(ngModel)]="selectedCity" (ngModelChange)="onCityChange()">
+      <option value="All">{{ 'schedule.allCities' | t }}</option>
+      <option *ngFor="let loc of locations" [value]="loc.city">{{ 'city.' + loc.city | t }}</option>
+    </select>
+
+    <select [(ngModel)]="selectedHall" (ngModelChange)="onHallChange()">
       <option *ngFor="let hall of halls" [value]="hall">{{ hall === 'All' ? ('schedule.allHalls' | t) : hall }}</option>
     </select>
 
@@ -97,7 +102,7 @@
           <span class="badge">{{ 'dir.' + item.direction | t }}</span>
         </div>
 
-        <p class="meta">{{ 'schedule.hall' | t }}: {{ item.hall }} · {{ 'schedule.level' | t }}: {{ 'level.' + item.level | t }}</p>
+        <p class="meta">📍 {{ 'city.' + item.city | t }}, {{ item.hall }} · {{ 'schedule.level' | t }}: {{ 'level.' + item.level | t }}</p>
         <p class="meta">{{ 'schedule.trainer' | t }}: {{ item.trainer }}</p>
         <p class="meta">{{ item.datetime | ldate:'weekday' }}, {{ item.datetime | ldate }} · {{ item.time }}</p>
         <p class="spots">{{ 'schedule.freeSpots' | t }}: {{ freeSpots(item) }}</p>

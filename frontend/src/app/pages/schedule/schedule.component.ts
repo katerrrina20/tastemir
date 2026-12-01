@@ -2,7 +2,7 @@ import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ClassesService } from '../../core/services/classes.service';
-import { FitnessClass } from '../../core/models/class.model';
+import { ClassLocation, FitnessClass } from '../../core/models/class.model';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { LocalDatePipe, TranslatePipe } from '../../core/i18n/translate.pipe';
 import { MusicRoomComponent } from '../../shared/music-room/music-room.component';
@@ -29,6 +29,8 @@ export class ScheduleComponent implements OnInit {
   selectedDirection = 'All';
   selectedTrainer = 'All';
   selectedHall = 'All';
+  selectedCity = 'All';
+  locations: ClassLocation[] = [];
   selectedLevel = 'All';
   selectedTimeOfDay = 'all';
   searchText = '';
@@ -72,7 +74,34 @@ export class ScheduleComponent implements OnInit {
       },
       error: () => {}
     });
+    this.classesService.getLocations().subscribe({
+      next: (locations) => {
+        this.locations = locations;
+        this.halls = this.hallOptions();
+        this.cdr.detectChanges();
+      },
+      error: () => {}
+    });
     this.loadClasses();
+  }
+
+  /** Город поменялся: зал сбрасываем (у каждого города свои залы) и просим сервер прислать занятия этого города */
+  onCityChange(): void {
+    this.selectedHall = 'All';
+    this.halls = this.hallOptions();
+    this.loadClasses(false);
+  }
+
+  onHallChange(): void {
+    this.loadClasses(false);
+  }
+
+  /** Залы выбранного города (или всех городов) */
+  private hallOptions(): string[] {
+    const list = this.selectedCity === 'All'
+      ? this.locations.flatMap((l) => l.halls)
+      : this.locations.find((l) => l.city === this.selectedCity)?.halls ?? [];
+    return ['All', ...[...new Set(list)].sort()];
   }
 
   loadError = '';
@@ -82,13 +111,17 @@ export class ScheduleComponent implements OnInit {
       this.loading = true;
     }
     this.loadError = '';
-    this.classesService.getClasses().subscribe({
+    // город и зал фильтрует backend, остальные фильтры — здесь, в браузере
+    this.classesService.getClasses({
+      city: this.selectedCity !== 'All' ? this.selectedCity : undefined,
+      hall: this.selectedHall !== 'All' ? this.selectedHall : undefined
+    }).subscribe({
       next: (data) => {
         this.classes = [...data].sort(
           (a, b) => new Date(a.datetime).getTime() - new Date(b.datetime).getTime()
         );
         this.trainers = this.buildTrainerOptions();
-        this.halls = this.classesService.getHalls();
+        this.halls = this.hallOptions();
         this.buildDateOptions();
         this.applyFilters();
         this.loading = false;
@@ -142,13 +175,12 @@ export class ScheduleComponent implements OnInit {
       .filter(item => !this.selectedDate || item.dateKey === this.selectedDate)
       .filter(item => this.selectedDirection === 'All' || item.direction === this.selectedDirection)
       .filter(item => this.selectedTrainer === 'All' || item.trainer === this.selectedTrainer)
-      .filter(item => this.selectedHall === 'All' || item.hall === this.selectedHall)
       .filter(item => this.selectedLevel === 'All' || item.level === this.selectedLevel || item.level === 'all')
       .filter(item => this.matchesTimeOfDay(item))
       .filter(item => !this.onlyAvailable || this.freeSpots(item) > 0)
       .filter(item => !this.onlyMyBookings || this.isBooked(item.id))
       .filter(item => !this.upcomingOnly || new Date(item.datetime).getTime() >= now)
-      .filter(item => !query || [item.title, item.description, item.trainer, item.direction, this.i18n.t('dir.' + item.direction), item.hall]
+      .filter(item => !query || [item.title, item.description, item.trainer, item.direction, this.i18n.t('dir.' + item.direction), item.hall, item.city, this.i18n.t('city.' + item.city)]
         .some(value => (value ?? '').toLowerCase().includes(query)));
 
     this.filteredClasses.sort((a, b) => {
@@ -168,6 +200,7 @@ export class ScheduleComponent implements OnInit {
       this.selectedDirection !== 'All',
       this.selectedTrainer !== 'All',
       this.selectedHall !== 'All',
+      this.selectedCity !== 'All',
       this.selectedLevel !== 'All',
       this.selectedTimeOfDay !== 'all',
       !!this.searchText.trim(),
@@ -180,7 +213,13 @@ export class ScheduleComponent implements OnInit {
   resetFilters(): void {
     this.selectedDirection = 'All';
     this.selectedTrainer = 'All';
+    const reloadNeeded = this.selectedCity !== 'All' || this.selectedHall !== 'All';
     this.selectedHall = 'All';
+    this.selectedCity = 'All';
+    this.halls = this.hallOptions();
+    if (reloadNeeded) {
+      this.loadClasses(false);
+    }
     this.selectedLevel = 'All';
     this.selectedTimeOfDay = 'all';
     this.searchText = '';

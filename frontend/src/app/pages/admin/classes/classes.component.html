@@ -20,6 +20,9 @@
         <option *ngIf="trainerOptions.length === 0" value="" disabled>{{ 'admin.noTrainers' | t }}</option>
         <option *ngFor="let trainer of trainerOptions" [value]="trainer">{{ trainer }}</option>
       </select>
+      <select [(ngModel)]="form.city" [attr.aria-label]="'admin.city' | t">
+        <option *ngFor="let city of cities" [value]="city">{{ 'city.' + city | t }}</option>
+      </select>
       <input [(ngModel)]="form.hall" [placeholder]="'admin.hall' | t" [attr.aria-label]="'admin.hall' | t" />
       <select [(ngModel)]="form.level">
         <option *ngFor="let level of levels" [value]="level.value">{{ 'level.' + level.value | t }}</option>
@@ -51,7 +54,7 @@
       </div>
 
       <p><strong>{{ 'admin.card.trainer' | t }}:</strong> {{ item.trainer }}</p>
-      <p><strong>{{ 'admin.card.hall' | t }}:</strong> {{ item.hall }}</p>
+      <p><strong>{{ 'admin.card.hall' | t }}:</strong> {{ 'city.' + item.city | t }}, {{ item.hall }}</p>
       <p><strong>{{ 'admin.card.level' | t }}:</strong> {{ 'level.' + item.level | t }} · {{ item.duration }} {{ 'common.min' | t }}</p>
       <p><strong>{{ 'admin.card.time' | t }}:</strong> {{ item.datetime | ldate }} · {{ item.time }}</p>
       <p><strong>{{ 'admin.card.booked' | t }}:</strong> {{ item.bookedCount }} / {{ item.capacity }}</p>

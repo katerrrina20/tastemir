@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { finalize } from 'rxjs';
 import { ClassesService } from '../../../core/services/classes.service';
 import { FitnessClass, FitnessDirection, FitnessLevel } from '../../../core/models/class.model';
+import { CITIES } from '../../../core/models/class.model';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { LocalDatePipe, TranslatePipe } from '../../../core/i18n/translate.pipe';
 
@@ -29,12 +30,14 @@ export class ClassesComponent implements OnInit {
   ];
 
   directions: FitnessDirection[] = ['Boxing', 'Yoga', 'Strength', 'Cycling', 'Pilates', 'Dance Fit'];
+  cities = CITIES;
 
   form: {
     title: string;
     direction: FitnessDirection;
     trainer: string;
     hall: string;
+    city: string;
     level: FitnessLevel;
     date: string;
     time: string;
@@ -46,6 +49,7 @@ export class ClassesComponent implements OnInit {
     direction: 'Boxing',
     trainer: '',
     hall: '',
+    city: 'Almaty',
     level: 'all',
     date: this.getTodayDate(),
     time: '07:00',
@@ -105,6 +109,7 @@ export class ClassesComponent implements OnInit {
         direction: this.form.direction,
         trainer: this.form.trainer,
         hall: this.form.hall.trim(),
+        city: this.form.city,
         level: this.form.level,
         hour: 0,
         date: this.form.date,
@@ -175,6 +180,7 @@ export class ClassesComponent implements OnInit {
       direction: 'Boxing',
       trainer: this.trainerOptions[0] ?? '',
       hall: this.form.hall,
+      city: this.form.city,
       level: 'all',
       date: this.getTodayDate(),
       time: '07:00',

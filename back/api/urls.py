@@ -14,6 +14,7 @@ urlpatterns = [
     path('membership/purchase/', views.purchase_membership, name='membership-purchase'),
 
     path('classes/', views.public_classes, name='public-classes'),
+    path('classes/locations/', views.class_locations, name='class-locations'),
     path('trainers/', views.trainers_list, name='trainers-list'),
 
     path('classes/<int:class_id>/music/', views.class_music, name='class-music'),
