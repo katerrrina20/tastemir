@@ -127,7 +127,8 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = 'UTC'
+# Время Казахстана (UTC+5). Раньше стояло UTC, из-за этого занятия показывались на 5 часов позже.
+TIME_ZONE = 'Asia/Almaty'
 
 USE_I18N = True
 

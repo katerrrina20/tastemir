@@ -5,6 +5,7 @@ from django.contrib.auth.models import User
 class Profile(models.Model):
     ROLE_CHOICES = (
         ('user', 'User'),
+        ('trainer', 'Trainer'),
         ('admin', 'Admin'),
     )
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile')
@@ -55,6 +56,20 @@ class Trainer(models.Model):
     experience = models.CharField(max_length=100, blank=True)
     bio = models.TextField(blank=True)
     description = models.TextField(blank=True)
+    # Аккаунт, под которым тренер входит на сайт. Назначает администратор
+    # (в админке Django или командой: python manage.py link_trainer <логин> "<Имя тренера>").
+    user = models.OneToOneField(
+        User, null=True, blank=True, on_delete=models.SET_NULL, related_name='trainer_card'
+    )
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        # у привязанного аккаунта автоматически ставится роль trainer
+        if self.user_id:
+            profile, _ = Profile.objects.get_or_create(user_id=self.user_id)
+            if profile.role != 'trainer':
+                profile.role = 'trainer'
+                profile.save(update_fields=['role'])
 
     def __str__(self):
         return self.name
@@ -84,6 +99,14 @@ class FitnessClass(models.Model):
     hall = models.CharField(max_length=100, blank=True, default='')
     level = models.CharField(max_length=20, choices=LEVEL_CHOICES, default='all')
     duration = models.PositiveIntegerField(default=50)
+
+    # ---- Музыкальная комната ----
+    # тренер рекомендует стиль и коротко объясняет почему
+    trainer_genre = models.CharField(max_length=20, blank=True, default='')
+    trainer_note = models.CharField(max_length=200, blank=True, default='')
+    # выбор «DJ занятия» — самого активного записавшегося клиента
+    dj_user = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL, related_name='dj_classes')
+    dj_genre = models.CharField(max_length=20, blank=True, default='')
     trainer = models.ForeignKey(Trainer, on_delete=models.CASCADE, related_name='classes')
 
     class Meta:
@@ -109,9 +132,19 @@ class Booking(models.Model):
     fitness_class = models.ForeignKey(FitnessClass, on_delete=models.CASCADE, related_name='bookings')
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='booked')
     created_at = models.DateTimeField(auto_now_add=True)
+    # Отмечает тренер после начала занятия: True — пришёл, False — не пришёл, None — не отмечено
+    attended = models.BooleanField(null=True, blank=True, default=None)
 
     class Meta:
-        unique_together = ('user', 'fitness_class', 'status')
+        # A person may have only ONE active booking per class, but any number of
+        # cancelled ones (book -> cancel -> book -> cancel must not crash).
+        constraints = [
+            models.UniqueConstraint(
+                fields=['user', 'fitness_class'],
+                condition=models.Q(status='booked'),
+                name='unique_active_booking_per_class',
+            ),
+        ]
 
     def __str__(self):
         return f'{self.user.username} → {self.fitness_class.title} ({self.status})'
@@ -138,3 +171,19 @@ class MusicVote(models.Model):
 
     def __str__(self):
         return f'{self.user.username} → {self.fitness_class.title}: {self.genre}'
+
+
+class TrackSuggestion(models.Model):
+    """Конкретный трек, который клиент предлагает в плейлист занятия. Остальные ставят ❤."""
+    fitness_class = models.ForeignKey(FitnessClass, on_delete=models.CASCADE, related_name='tracks')
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='suggested_tracks')
+    artist = models.CharField(max_length=100)
+    title = models.CharField(max_length=100)
+    likes = models.ManyToManyField(User, blank=True, related_name='liked_tracks')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['created_at']
+
+    def __str__(self):
+        return f'{self.artist} — {self.title} ({self.fitness_class.title})'

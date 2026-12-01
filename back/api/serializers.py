@@ -129,9 +129,34 @@ class ProfileSerializer(serializers.Serializer):
         return user
 
 class TrainerSerializer(serializers.ModelSerializer):
+    # поле user (привязанный аккаунт) наружу не отдаём
     class Meta:
         model = Trainer
-        fields = '__all__'
+        fields = ['id', 'name', 'specialization', 'experience', 'bio', 'description']
+
+
+class TrainerCardUpdateSerializer(serializers.ModelSerializer):
+    """Что тренер может менять в своей карточке сам (имя меняет только администратор)."""
+    class Meta:
+        model = Trainer
+        fields = ['specialization', 'experience', 'bio', 'description']
+        extra_kwargs = {'specialization': {'required': False}}
+
+
+class AttendeeSerializer(serializers.ModelSerializer):
+    """Клиент, записавшийся на занятие, — для кабинета тренера."""
+    booking_id = serializers.IntegerField(source='id', read_only=True)
+    username = serializers.CharField(source='user.username', read_only=True)
+    first_name = serializers.CharField(source='user.first_name', read_only=True)
+    last_name = serializers.CharField(source='user.last_name', read_only=True)
+    phone = serializers.CharField(source='user.profile.phone', read_only=True)
+    fitness_level = serializers.CharField(source='user.profile.fitness_level', read_only=True)
+    goal = serializers.CharField(source='user.profile.goal', read_only=True)
+
+    class Meta:
+        model = Booking
+        fields = ['booking_id', 'username', 'first_name', 'last_name', 'phone',
+                  'fitness_level', 'goal', 'attended', 'created_at']
 
 class FitnessClassSerializer(serializers.ModelSerializer):
     trainer_name = serializers.CharField(source='trainer.name', read_only=True)
@@ -155,6 +180,6 @@ class BookingSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Booking
-        fields = ['id', 'fitness_class', 'status', 'created_at',
+        fields = ['id', 'fitness_class', 'status', 'attended', 'created_at',
                   'class_title', 'class_direction', 'class_datetime', 'class_hall', 'class_trainer', 'class_description']
-        read_only_fields = ['id', 'status', 'created_at']
+        read_only_fields = ['id', 'status', 'attended', 'created_at']
