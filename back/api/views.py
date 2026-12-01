@@ -71,7 +71,11 @@ def book_class(request):
         fitness_class = FitnessClass.objects.get(id=fitness_class_id)
     except FitnessClass.DoesNotExist:
         return Response({'error': 'Class not found.'}, status=status.HTTP_404_NOT_FOUND)
-
+    if fitness_class.datetime <= timezone.now():
+        return Response(
+            {'error': 'Booking is closed: the class has already started.'},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
     if Booking.objects.filter(user=request.user, fitness_class=fitness_class, status='booked').exists():
         return Response({'error': 'Already booked.'}, status=status.HTTP_409_CONFLICT)
 
