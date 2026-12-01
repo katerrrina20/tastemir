@@ -53,6 +53,14 @@ export interface UserProfile {
   bookings_active: number;
   bookings_cancelled: number;
   bookings_attended?: number;
+  monthly_sessions: number;
+  sessions_used: number;
+  sessions_remaining: number;
+  membership_month: string;
+  wallet_balance: string;
+  membership_plan_name: string;
+  membership_price: number;
+  membership_purchased_at: string | null;
 }
 
 export interface MusicOption {

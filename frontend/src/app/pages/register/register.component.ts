@@ -14,7 +14,7 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
 })
 export class RegisterComponent {
   form: RegisterPayload = {
-    username: '', email: '', password: '', role: 'user',
+    username: '', email: '', password: '',
     first_name: '', last_name: '', phone: '', gender: 'not_specified',
     birth_date: '', city: '', fitness_level: '', goal: ''
   };
@@ -38,7 +38,12 @@ export class RegisterComponent {
       return;
     }
 
-    if (this.form.phone && !/^\+?[0-9\s()-]{7,20}$/.test(this.form.phone)) {
+    if (!this.form.first_name.trim() || !this.form.last_name.trim() || !this.form.phone.trim() || !this.form.birth_date) {
+      this.errorMessage = this.i18n.t('register.requiredFields');
+      return;
+    }
+
+    if (!/^\+?[0-9\s()-]{7,20}$/.test(this.form.phone)) {
       this.errorMessage = this.i18n.t('register.badPhone');
       return;
     }

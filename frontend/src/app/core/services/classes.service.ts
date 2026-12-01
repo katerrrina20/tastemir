@@ -36,6 +36,8 @@ interface ApiTrainer {
   name: string;
 }
 
+export interface MembershipPlan { id: string; name: string; sessions: number; price: number; }
+
 @Injectable({
   providedIn: 'root'
 })
@@ -122,6 +124,20 @@ export class ClassesService {
 
   updateProfile(data: Partial<UserProfile>): Observable<UserProfile> {
     return this.http.patch<UserProfile>(`${this.API}/profile/`, data);
+  }
+
+  getMembershipPlans(): Observable<MembershipPlan[]> {
+    return this.http.get<MembershipPlan[]>(`${this.API}/membership/plans/`);
+  }
+
+  topUpWallet(amount: number): Observable<{ wallet_balance: string; message: string }> {
+    return this.http.post<{ wallet_balance: string; message: string }>(`${this.API}/wallet/top-up/`, { amount });
+  }
+
+  purchaseMembership(planId: string): Observable<{ wallet_balance: string; sessions_remaining: number; membership_plan_name: string }> {
+    return this.http.post<{ wallet_balance: string; sessions_remaining: number; membership_plan_name: string }>(
+      `${this.API}/membership/purchase/`, { plan_id: planId }
+    );
   }
 
   getTrainers(): string[] {

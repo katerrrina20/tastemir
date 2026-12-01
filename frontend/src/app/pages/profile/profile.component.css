@@ -179,3 +179,57 @@
   .actions { flex-direction: column; }
   .actions button { width: 100%; }
 }
+
+
+.membership-card {
+  margin-top: 22px;
+  padding: 26px;
+  border: 1px solid var(--border-accent);
+  border-radius: 24px;
+  background: linear-gradient(135deg, var(--accent-dim), var(--surface-1));
+}
+.membership-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.membership-heading h2 { margin: 0 0 6px; }
+.membership-month { color: var(--muted); font-size: .9rem; }
+.membership-count { display: flex; flex-direction: column; align-items: flex-end; }
+.membership-count strong { font-size: 2.8rem; line-height: 1; color: var(--accent); }
+.membership-count span { color: var(--muted); font-size: .85rem; }
+.membership-progress { height: 12px; overflow: hidden; border-radius: 99px; background: var(--surface-3); margin-top: 22px; }
+.membership-progress-fill { height: 100%; border-radius: inherit; background: var(--accent); transition: width .25s ease; }
+.membership-legend { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; color: var(--muted); font-size: .9rem; }
+.membership-note { margin-top: 14px; color: var(--muted); font-size: .85rem; }
+@media (max-width: 520px) { .membership-card { padding: 20px; } .membership-heading { align-items: flex-start; } }
+
+/* Membership plans and wallet checkout */
+.membership-card { margin-top: 22px; padding: 26px; border: 1px solid var(--border-accent); border-radius: 24px; background: var(--card-gradient); }
+.membership-heading { display: flex; justify-content: space-between; align-items: center; gap: 18px; }
+.membership-heading h2 { margin: 0 0 8px; }
+.membership-month { color: var(--muted); }
+.membership-month strong { color: var(--accent); }
+.membership-count { min-width: 110px; text-align: center; padding: 14px; border-radius: 18px; background: var(--accent-dim); }
+.membership-count strong { display: block; font-size: 2rem; color: var(--accent); }
+.membership-count span, .current-plan span { display: block; color: var(--muted); font-size: .82rem; }
+.current-plan { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 20px 0; }
+.current-plan > div { padding: 14px; border: 1px solid var(--border); border-radius: 14px; }
+.current-plan strong { display: block; margin-top: 6px; }
+.membership-progress { height: 9px; border-radius: 99px; background: var(--surface-3); overflow: hidden; margin-top: 18px; }
+.membership-progress-fill { height: 100%; background: var(--accent); border-radius: inherit; transition: width .25s ease; }
+.membership-legend { display: flex; justify-content: space-between; color: var(--muted); font-size: .85rem; margin-top: 8px; }
+.plan-area { margin-top: 24px; }
+.plan-area h3 { margin-bottom: 14px; }
+.plans-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.plan-option { display: flex; flex-direction: column; gap: 10px; padding: 18px; border: 1px solid var(--border); border-radius: 17px; background: var(--surface-1); }
+.plan-option.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.plan-name { color: var(--accent); font-size: .8rem; text-transform: uppercase; letter-spacing: .12em; }
+.plan-sessions { font-size: 1.15rem; }
+.plan-price { font-size: 1.35rem; }
+.plan-btn { margin: 4px 0 0; width: 100%; padding: 10px; }
+.payment-panel { margin-top: 18px; padding: 20px; border: 1px solid var(--border-accent); border-radius: 17px; background: var(--surface-1); }
+.payment-panel h3 { margin-bottom: 12px; }
+.payment-panel p { margin: 8px 0; color: var(--muted); }
+.payment-panel label { display: flex; flex-direction: column; gap: 7px; margin: 14px 0; color: var(--muted); }
+.payment-panel input { max-width: 320px; border: 1px solid var(--border); border-radius: 10px; padding: 12px; background: var(--bg3); color: var(--text); }
+.payment-hint { font-size: .88rem; }
+.payment-panel .ghost-btn { margin-left: 8px; }
+@media (max-width: 850px) { .plans-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .current-plan { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 520px) { .plans-grid, .current-plan { grid-template-columns: 1fr 1fr; } .membership-heading { align-items: flex-start; } .membership-card { padding: 18px; } .payment-panel .ghost-btn { margin: 10px 0 0; } }

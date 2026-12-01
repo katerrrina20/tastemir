@@ -294,7 +294,8 @@ export class ScheduleComponent implements OnInit {
       'This class has already started.': 'schedule.srv.started',
       'The class has already started, it can no longer be cancelled.': 'schedule.srv.startedCancel',
       'Class not found.': 'schedule.srv.notFound',
-      'Booking not found.': 'schedule.srv.bookingNotFound'
+      'Booking not found.': 'schedule.srv.bookingNotFound',
+      'Monthly membership limit reached.': 'schedule.srv.membershipLimit'
     };
     if (serverText && known[serverText]) {
       return this.i18n.t(known[serverText]);

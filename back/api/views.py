@@ -9,6 +9,8 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from django.db import IntegrityError, transaction
 from django.db.models import Count
 from django.utils import timezone
+from datetime import datetime
+from decimal import Decimal, InvalidOperation
 
 from .models import FitnessClass, Booking, Trainer, Profile, MusicVote, TrackSuggestion
 from .serializers import (
@@ -79,8 +81,11 @@ def book_class(request):
         return Response({'error': 'This class has already started.'}, status=status.HTTP_400_BAD_REQUEST)
 
     try:
-        # atomic: the capacity check and the insert happen as one step
+        # Lock the member profile so simultaneous booking requests cannot overspend
+        # the purchased membership. Cancelling a future booking restores one session.
         with transaction.atomic():
+            profile, _ = Profile.objects.get_or_create(user=request.user)
+            Profile.objects.select_for_update().get(pk=profile.pk)
             FitnessClass.objects.select_for_update().get(id=fitness_class.id)
 
             if Booking.objects.filter(user=request.user, fitness_class=fitness_class, status='booked').exists():
@@ -90,7 +95,15 @@ def book_class(request):
             if active_bookings >= fitness_class.capacity:
                 return Response({'error': 'No slots available.'}, status=status.HTTP_409_CONFLICT)
 
+            if profile.sessions_remaining <= 0:
+                return Response({
+                    'error': 'You need an active membership with available sessions.',
+                    'sessions_remaining': 0,
+                }, status=status.HTTP_409_CONFLICT)
+
             booking = Booking.objects.create(user=request.user, fitness_class=fitness_class)
+            profile.sessions_remaining -= 1
+            profile.save(update_fields=['sessions_remaining'])
     except IntegrityError:
         return Response({'error': 'Already booked.'}, status=status.HTTP_409_CONFLICT)
 
@@ -121,6 +134,16 @@ def get_profile(request):
     data['bookings_active'] = Booking.objects.filter(user=user, status='booked').count()
     data['bookings_cancelled'] = Booking.objects.filter(user=user, status='cancelled').count()
     data['bookings_attended'] = Booking.objects.filter(user=user, status='booked', attended=True).count()
+
+    profile = user.profile
+    data['monthly_sessions'] = profile.monthly_sessions
+    data['sessions_used'] = max(0, profile.monthly_sessions - profile.sessions_remaining)
+    data['sessions_remaining'] = profile.sessions_remaining
+    data['membership_month'] = timezone.localtime(timezone.now()).strftime('%Y-%m')
+    data['wallet_balance'] = str(profile.wallet_balance)
+    data['membership_plan_name'] = profile.membership_plan_name
+    data['membership_price'] = profile.membership_price
+    data['membership_purchased_at'] = profile.membership_purchased_at
     return Response(data)
 
 @api_view(['POST'])
@@ -144,10 +167,78 @@ def cancel_booking(request, booking_id):
 
         booking.status = 'cancelled'
         booking.save(update_fields=['status'])
+        profile, _ = Profile.objects.get_or_create(user=request.user)
+        profile.sessions_remaining += 1
+        profile.save(update_fields=['sessions_remaining'])
         # a person who left the class should not influence its music
         MusicVote.objects.filter(user=request.user, fitness_class=booking.fitness_class).delete()
 
     return Response({'message': 'Booking cancelled.'})
+
+# ---------------------------------------------------------------------------
+# Абонементы и баланс клиента (демонстрационная оплата без реального списания)
+# ---------------------------------------------------------------------------
+MEMBERSHIP_PLANS = [
+    {'id': 'basic_8', 'name': 'Basic', 'sessions': 8, 'price': 25000},
+    {'id': 'standard_12', 'name': 'Standard', 'sessions': 12, 'price': 35000},
+    {'id': 'plus_16', 'name': 'Plus', 'sessions': 16, 'price': 45000},
+    {'id': 'premium_20', 'name': 'Premium', 'sessions': 20, 'price': 55000},
+]
+
+
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def membership_plans(request):
+    return Response(MEMBERSHIP_PLANS)
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def top_up_wallet(request):
+    try:
+        amount = Decimal(str(request.data.get('amount', '0')))
+    except (InvalidOperation, TypeError):
+        return Response({'error': 'Invalid amount.'}, status=status.HTTP_400_BAD_REQUEST)
+    if amount <= 0 or amount > Decimal('1000000') or amount.quantize(Decimal('1')) != amount:
+        return Response({'error': 'Enter a valid amount in tenge.'}, status=status.HTTP_400_BAD_REQUEST)
+    with transaction.atomic():
+        profile, _ = Profile.objects.get_or_create(user=request.user)
+        profile = Profile.objects.select_for_update().get(pk=profile.pk)
+        profile.wallet_balance += amount
+        profile.save(update_fields=['wallet_balance'])
+    return Response({'wallet_balance': str(profile.wallet_balance), 'message': 'Balance topped up.'})
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def purchase_membership(request):
+    plan = next((p for p in MEMBERSHIP_PLANS if p['id'] == request.data.get('plan_id')), None)
+    if not plan:
+        return Response({'error': 'Membership plan not found.'}, status=status.HTTP_404_NOT_FOUND)
+    with transaction.atomic():
+        profile, _ = Profile.objects.get_or_create(user=request.user)
+        profile = Profile.objects.select_for_update().get(pk=profile.pk)
+        price = Decimal(plan['price'])
+        if profile.wallet_balance < price:
+            return Response({'error': 'Insufficient balance. Please top up your account.'}, status=status.HTTP_400_BAD_REQUEST)
+        upcoming_bookings = Booking.objects.filter(
+            user=request.user, status='booked', fitness_class__datetime__gt=timezone.now()
+        ).count()
+        if upcoming_bookings > plan['sessions']:
+            return Response({'error': 'This tariff has fewer sessions than your already booked classes.'},
+                            status=status.HTTP_400_BAD_REQUEST)
+        profile.wallet_balance -= price
+        profile.monthly_sessions = plan['sessions']
+        profile.sessions_remaining = plan['sessions'] - upcoming_bookings
+        profile.membership_plan_name = plan['name']
+        profile.membership_price = plan['price']
+        profile.membership_purchased_at = timezone.now()
+        profile.save(update_fields=['wallet_balance', 'monthly_sessions', 'sessions_remaining',
+                                    'membership_plan_name', 'membership_price', 'membership_purchased_at'])
+    return Response({'message': 'Membership purchased successfully.', 'wallet_balance': str(profile.wallet_balance),
+                     'monthly_sessions': profile.monthly_sessions, 'sessions_remaining': profile.sessions_remaining,
+                     'membership_plan_name': profile.membership_plan_name})
+
 
 class IsAdminRole(BasePermission):
     def has_permission(self, request, view):

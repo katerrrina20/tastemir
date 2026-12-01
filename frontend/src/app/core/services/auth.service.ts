@@ -8,12 +8,11 @@ export interface RegisterPayload {
   username: string;
   email: string;
   password: string;
-  role: 'user' | 'admin';
-  first_name?: string;
-  last_name?: string;
-  phone?: string;
-  gender?: string;
-  birth_date?: string | null;
+  first_name: string;
+  last_name: string;
+  phone: string;
+  gender: string;
+  birth_date: string | null;
   city?: string;
   fitness_level?: string;
   goal?: string;

@@ -17,20 +17,25 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
 
 class RegisterSerializer(serializers.Serializer):
     username = serializers.CharField(max_length=150)
-    email = serializers.EmailField(required=False, allow_blank=True)
+    email = serializers.EmailField(required=True)
     password = serializers.CharField(write_only=True, min_length=6)
-    role = serializers.ChoiceField(choices=['user', 'admin'], default='user')
-    first_name = serializers.CharField(max_length=150, required=False, allow_blank=True)
-    last_name = serializers.CharField(max_length=150, required=False, allow_blank=True)
-    phone = serializers.CharField(max_length=30, required=False, allow_blank=True)
-    gender = serializers.ChoiceField(choices=[c[0] for c in Profile.GENDER_CHOICES], required=False)
-    birth_date = serializers.DateField(required=False, allow_null=True)
+    first_name = serializers.CharField(max_length=150, required=True)
+    last_name = serializers.CharField(max_length=150, required=True)
+    phone = serializers.CharField(max_length=30, required=True)
+    gender = serializers.ChoiceField(choices=[c[0] for c in Profile.GENDER_CHOICES], required=True)
+    birth_date = serializers.DateField(required=True)
     city = serializers.CharField(max_length=100, required=False, allow_blank=True)
     fitness_level = serializers.ChoiceField(choices=[c[0] for c in Profile.LEVEL_CHOICES], required=False, allow_blank=True)
     goal = serializers.ChoiceField(choices=[c[0] for c in Profile.GOAL_CHOICES], required=False, allow_blank=True)
 
     def validate_birth_date(self, value):
         return validate_birth_date(value)
+
+    def validate_phone(self, value):
+        import re
+        if not re.fullmatch(r'\+?[0-9\s()\-]{7,20}', value or ''):
+            raise serializers.ValidationError('Enter a valid phone number.')
+        return value
 
     def validate_email(self, value):
         if value and User.objects.filter(email__iexact=value).exists():
@@ -43,7 +48,6 @@ class RegisterSerializer(serializers.Serializer):
         return value
 
     def create(self, validated_data):
-        role = validated_data.pop('role', 'user')
         user = User.objects.create_user(
             username=validated_data['username'],
             email=validated_data.get('email', ''),
@@ -52,7 +56,7 @@ class RegisterSerializer(serializers.Serializer):
             last_name=validated_data.get('last_name', ''),
         )
         profile = user.profile
-        profile.role = role
+        profile.role = 'user'
         for field in ('phone', 'gender', 'birth_date', 'city', 'fitness_level', 'goal'):
             if field in validated_data:
                 setattr(profile, field, validated_data[field])
@@ -76,6 +80,14 @@ class ProfileSerializer(serializers.Serializer):
     role = serializers.CharField(read_only=True)
     age = serializers.IntegerField(read_only=True, allow_null=True)
     date_joined = serializers.DateTimeField(read_only=True)
+    monthly_sessions = serializers.IntegerField(read_only=True)
+    sessions_used = serializers.IntegerField(read_only=True)
+    sessions_remaining = serializers.IntegerField(read_only=True)
+    membership_month = serializers.CharField(read_only=True)
+    wallet_balance = serializers.DecimalField(max_digits=12, decimal_places=2, read_only=True)
+    membership_plan_name = serializers.CharField(read_only=True)
+    membership_price = serializers.IntegerField(read_only=True)
+    membership_purchased_at = serializers.DateTimeField(read_only=True, allow_null=True)
 
     email = serializers.EmailField(required=False, allow_blank=True)
     first_name = serializers.CharField(max_length=150, required=False, allow_blank=True)

@@ -9,6 +9,9 @@ urlpatterns = [
     path('auth/token/refresh/', TokenRefreshView.as_view(), name='token-refresh'),
 
     path('profile/', views.get_profile, name='profile'),
+    path('membership/plans/', views.membership_plans, name='membership-plans'),
+    path('wallet/top-up/', views.top_up_wallet, name='wallet-top-up'),
+    path('membership/purchase/', views.purchase_membership, name='membership-purchase'),
 
     path('classes/', views.public_classes, name='public-classes'),
     path('trainers/', views.trainers_list, name='trainers-list'),

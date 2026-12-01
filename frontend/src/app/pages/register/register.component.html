@@ -36,17 +36,17 @@
         <div class="field-row">
           <div class="field">
             <label for="first_name">{{ 'register.firstName' | t }}</label>
-            <input id="first_name" type="text" [(ngModel)]="form.first_name" name="first_name" />
+            <input id="first_name" type="text" [(ngModel)]="form.first_name" name="first_name" required />
           </div>
           <div class="field">
             <label for="last_name">{{ 'register.lastName' | t }}</label>
-            <input id="last_name" type="text" [(ngModel)]="form.last_name" name="last_name" />
+            <input id="last_name" type="text" [(ngModel)]="form.last_name" name="last_name" required />
           </div>
         </div>
 
         <div class="field">
           <label for="phone">{{ 'register.phone' | t }}</label>
-          <input id="phone" type="tel" [(ngModel)]="form.phone" name="phone" placeholder="+7 700 123 45 67" />
+          <input id="phone" type="tel" [(ngModel)]="form.phone" name="phone" placeholder="+7 700 123 45 67" required />
         </div>
 
         <div class="field-row">
@@ -61,7 +61,7 @@
           </div>
           <div class="field">
             <label for="birth_date">{{ 'register.birthDate' | t }}</label>
-            <input id="birth_date" type="date" [(ngModel)]="form.birth_date" name="birth_date" [max]="today" />
+            <input id="birth_date" type="date" [(ngModel)]="form.birth_date" name="birth_date" [max]="today" required />
           </div>
         </div>
 
@@ -93,13 +93,7 @@
           </div>
         </div>
 
-        <div class="field">
-          <label for="role">{{ 'register.role' | t }}</label>
-          <select id="role" [(ngModel)]="form.role" name="role">
-            <option value="user">{{ 'register.roleUser' | t }}</option>
-            <option value="admin">{{ 'register.roleAdmin' | t }}</option>
-          </select>
-        </div>
+
   
         <div class="field">
           <label for="password">{{ 'register.password' | t }}</label>

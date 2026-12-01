@@ -1,5 +1,6 @@
 from datetime import date
 from django.db import models
+from django.utils import timezone
 from django.contrib.auth.models import User
 
 class Profile(models.Model):
@@ -10,6 +11,13 @@ class Profile(models.Model):
     )
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile')
     role = models.CharField(max_length=20, choices=ROLE_CHOICES, default='user')
+    # Monthly class allowance included in a standard membership.
+    monthly_sessions = models.PositiveIntegerField(default=0)
+    sessions_remaining = models.PositiveIntegerField(default=0)
+    wallet_balance = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    membership_plan_name = models.CharField(max_length=80, blank=True, default='')
+    membership_price = models.PositiveIntegerField(default=0)
+    membership_purchased_at = models.DateTimeField(null=True, blank=True)
 
     GENDER_CHOICES = (
         ('male', 'Male'),

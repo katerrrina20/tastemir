@@ -19,6 +19,71 @@
 
     <p class="success-note" *ngIf="saveSuccess && !editing">{{ 'profile.updated' | t }}</p>
 
+    <section class="membership-card" *ngIf="profile.role === 'user'">
+      <div class="membership-heading">
+        <div>
+          <p class="eyebrow">АБОНЕМЕНТ TASTETEMIR</p>
+          <h2>Мой абонемент</h2>
+          <p class="membership-month">Баланс счёта: <strong>{{ profile.wallet_balance || '0.00' }} ₸</strong></p>
+        </div>
+        <div class="membership-count" *ngIf="profile.monthly_sessions > 0">
+          <strong>{{ profile.sessions_remaining }}</strong>
+          <span>занятий осталось</span>
+        </div>
+      </div>
+
+      <div class="current-plan" *ngIf="profile.monthly_sessions > 0">
+        <div><span>Текущий тариф</span><strong>{{ profile.membership_plan_name || (profile.monthly_sessions + ' занятий') }}</strong></div>
+        <div><span>Всего занятий</span><strong>{{ profile.monthly_sessions }}</strong></div>
+        <div><span>Использовано</span><strong>{{ profile.sessions_used }}</strong></div>
+        <div><span>Стоимость</span><strong>{{ profile.membership_price | number }} ₸</strong></div>
+      </div>
+      <p class="membership-note" *ngIf="profile.monthly_sessions === 0">У вас пока нет активного абонемента. Выберите подходящий тариф ниже.</p>
+
+      <div class="membership-progress" *ngIf="profile.monthly_sessions > 0">
+        <div class="membership-progress-fill" [style.width.%]="profile.monthly_sessions ? (profile.sessions_used / profile.monthly_sessions * 100) : 0"></div>
+      </div>
+      <div class="membership-legend" *ngIf="profile.monthly_sessions > 0">
+        <span>Использовано: {{ profile.sessions_used }}</span><span>Всего: {{ profile.monthly_sessions }}</span>
+      </div>
+
+      <div class="plan-area">
+        <h3>Выберите тариф</h3>
+        <div class="plans-grid">
+          <article class="plan-option" *ngFor="let plan of plans" [class.selected]="selectedPlan?.id === plan.id">
+            <span class="plan-name">{{ plan.name }}</span>
+            <strong class="plan-sessions">{{ plan.sessions }} занятий</strong>
+            <strong class="plan-price">{{ plan.price | number }} ₸</strong>
+            <button class="edit-btn plan-btn" (click)="selectPlan(plan)">Выбрать тариф</button>
+          </article>
+        </div>
+
+        <div class="payment-panel" *ngIf="selectedPlan && purchaseStep === 'topup'">
+          <h3>Пополнение счёта</h3>
+          <p>Вы выбрали тариф <strong>{{ selectedPlan.name }}</strong> — {{ selectedPlan.sessions }} занятий за {{ selectedPlan.price | number }} ₸.</p>
+          <p>Текущий баланс: <strong>{{ profile.wallet_balance || '0.00' }} ₸</strong></p>
+          <label>Сумма пополнения, ₸
+            <input type="number" min="1" step="1" [(ngModel)]="topUpAmount" name="topUpAmount" />
+          </label>
+          <p class="payment-hint">Для покупки тарифа необходимо ещё {{ requiredTopUp | number }} ₸.</p>
+          <button class="edit-btn" (click)="topUp()" [disabled]="paymentBusy || topUpAmount <= 0">{{ paymentBusy ? 'Обработка...' : 'Пополнить счёт' }}</button>
+          <button class="ghost-btn" (click)="backToPlans()">Назад к тарифам</button>
+        </div>
+
+        <div class="payment-panel" *ngIf="selectedPlan && purchaseStep === 'confirm'">
+          <h3>Покупка абонемента</h3>
+          <p>{{ paymentSuccess }}</p>
+          <p>Тариф: <strong>{{ selectedPlan.name }} — {{ selectedPlan.sessions }} занятий</strong></p>
+          <p>К оплате: <strong>{{ selectedPlan.price | number }} ₸</strong></p>
+          <p>Баланс после покупки: <strong>{{ profile.wallet_balance | number }} ₸</strong></p>
+          <button class="edit-btn" (click)="buyMembership()" [disabled]="paymentBusy || requiredTopUp > 0">{{ paymentBusy ? 'Обработка...' : 'Купить абонемент' }}</button>
+          <button class="ghost-btn" (click)="backToPlans()">Отмена</button>
+        </div>
+        <p class="error-note" *ngIf="paymentError">{{ paymentError }}</p>
+        <p class="success-note" *ngIf="paymentSuccess && purchaseStep === 'plans'">{{ paymentSuccess }}</p>
+      </div>
+    </section>
+
     <section class="details-card" *ngIf="!editing">
       <h2>{{ 'profile.personal' | t }}</h2>
       <dl class="details-grid">
