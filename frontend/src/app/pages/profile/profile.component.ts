@@ -4,11 +4,13 @@ import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../core/services/auth.service';
 import { ClassesService } from '../../core/services/classes.service';
 import { UserProfile } from '../../core/models/class.model';
+import { I18nService } from '../../core/i18n/i18n.service';
+import { LocalDatePipe, TranslatePipe } from '../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TranslatePipe, LocalDatePipe],
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.css'
 })
@@ -23,21 +25,11 @@ export class ProfileComponent implements OnInit {
   saveSuccess = false;
   today = new Date().toISOString().split('T')[0];
 
-  readonly genderLabels: Record<string, string> = {
-    male: 'Male', female: 'Female', other: 'Other', not_specified: 'Not specified'
-  };
-  readonly levelLabels: Record<string, string> = {
-    beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced'
-  };
-  readonly goalLabels: Record<string, string> = {
-    weight_loss: 'Weight loss', muscle_gain: 'Muscle gain', endurance: 'Endurance',
-    flexibility: 'Flexibility', general_fitness: 'General fitness'
-  };
-
   constructor(
     public auth: AuthService,
     private classesService: ClassesService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private i18n: I18nService
   ) {}
 
   ngOnInit(): void {
@@ -54,7 +46,7 @@ export class ProfileComponent implements OnInit {
         this.cdr.detectChanges();
       },
       error: () => {
-        this.loadError = 'Could not load your profile. Please try again.';
+        this.loadError = this.i18n.t('profile.loadError');
         this.loading = false;
         this.cdr.detectChanges();
       }
@@ -117,14 +109,15 @@ export class ProfileComponent implements OnInit {
         const errors = err?.error;
         this.saveError = errors && typeof errors === 'object'
           ? Object.entries(errors).map(([k, v]) => `${k}: ${([] as unknown[]).concat(v).join(' ')}`).join(' ')
-          : 'Could not save changes.';
+          : this.i18n.t('profile.saveError');
         this.saving = false;
         this.cdr.detectChanges();
       }
     });
   }
 
-  label(map: Record<string, string>, key: string | null | undefined): string {
-    return key ? (map[key] ?? key) : '—';
+  /** label('gender', 'female') → 'Женский' */
+  label(group: 'gender' | 'level' | 'goal', key: string | null | undefined): string {
+    return key ? this.i18n.t(`${group}.${key}`) : '—';
   }
 }

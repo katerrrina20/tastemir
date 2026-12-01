@@ -1,28 +1,30 @@
 <div class="trainers-page">
 
   <div class="page-header">
-    <h1>Meet Our <span class="accent">Trainers</span></h1>
-    <p>Our top coaches dedicated to helping you reach your goals.</p>
+    <h1>{{ 'trainers.title1' | t }} <span class="accent">{{ 'trainers.title2' | t }}</span></h1>
+    <p>{{ 'trainers.sub' | t }}</p>
   </div>
 
   <div class="trainers-grid">
-    @for (trainer of trainers; track trainer.name) {
+    @for (trainer of trainers(); track trainer.id) {
       <div class="trainer-card" (click)="openModal(trainer)">
         <div class="trainer-top">
           <div class="avatar">{{ trainer.initials }}</div>
           <div class="trainer-info">
             <h3>{{ trainer.name }}</h3>
-            <span class="specialization">{{ trainer.specialization }}</span>
-            <span class="experience">{{ trainer.experience }} experience</span>
+            <span class="specialization">{{ text(trainer).specialization }}</span>
+            @if (experience(trainer)) {
+              <span class="experience">{{ 'trainers.experience' | t: { years: experience(trainer) } }}</span>
+            }
           </div>
         </div>
-        <p class="bio">{{ trainer.bio }}</p>
+        <p class="bio">{{ text(trainer).bio }}</p>
         <div class="directions">
           @for (dir of trainer.directions; track dir) {
-            <span class="dir-badge">{{ dir }}</span>
+            <span class="dir-badge">{{ 'dir.' + dir | t }}</span>
           }
         </div>
-        <span class="card-cta">View profile →</span>
+        <span class="card-cta">{{ 'trainers.viewProfile' | t }}</span>
       </div>
     }
   </div>
@@ -39,45 +41,49 @@
         <div class="modal-avatar">{{ selectedTrainer.initials }}</div>
         <div>
           <h2>{{ selectedTrainer.name }}</h2>
-          <span class="modal-spec">{{ selectedTrainer.specialization }}</span>
+          <span class="modal-spec">{{ text(selectedTrainer).specialization }}</span>
           <div class="modal-dirs">
             @for (dir of selectedTrainer.directions; track dir) {
-              <span class="dir-pill">{{ dir }}</span>
+              <span class="dir-pill">{{ 'dir.' + dir | t }}</span>
             }
           </div>
         </div>
       </div>
 
-      <p class="modal-bio">{{ selectedTrainer.fullBio }}</p>
+      <p class="modal-bio">{{ text(selectedTrainer).fullBio }}</p>
 
+      @if (text(selectedTrainer).certifications.length) {
       <div class="modal-sections">
         <div class="modal-block">
-          <span class="block-label">Certifications</span>
+          <span class="block-label">{{ 'trainers.certifications' | t }}</span>
           <ul class="block-list">
-            @for (cert of selectedTrainer.certifications; track cert) {
+            @for (cert of text(selectedTrainer).certifications; track cert) {
               <li>{{ cert }}</li>
             }
           </ul>
         </div>
 
         <div class="modal-block">
-          <span class="block-label">Achievements</span>
+          <span class="block-label">{{ 'trainers.achievements' | t }}</span>
           <ul class="block-list achievement">
-            @for (a of selectedTrainer.achievements; track a) {
+            @for (a of text(selectedTrainer).achievements; track a) {
               <li>{{ a }}</li>
             }
           </ul>
         </div>
       </div>
+      }
 
+      @if (selectedTrainer.schedule.length) {
       <div class="modal-schedule">
-        <span class="block-label">Schedule</span>
+        <span class="block-label">{{ 'trainers.schedule' | t }}</span>
         <div class="schedule-slots">
-          @for (slot of selectedTrainer.schedule; track slot) {
-            <span class="slot">{{ slot }}</span>
+          @for (s of selectedTrainer.schedule; track s) {
+            <span class="slot">{{ slot(s) }}</span>
           }
         </div>
       </div>
+      }
 
     </div>
   </div>

@@ -11,8 +11,8 @@
     padding: 26px;
     border: 1px solid var(--border);
     border-radius: 24px;
-    background: linear-gradient(180deg, rgba(20,20,40,0.95), rgba(13,13,25,0.95));
-    box-shadow: 0 18px 40px rgba(0,0,0,0.25);
+    background: var(--card-gradient);
+    box-shadow: var(--shadow);
   }
   
   .avatar {
@@ -42,14 +42,14 @@
   }
   
   .role {
-    color: #b5b5c8;
+    color: var(--text-soft);
     margin-top: 12px;
   }
   
   .stats-grid {
     margin-top: 22px;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 16px;
   }
   
@@ -57,7 +57,7 @@
     border: 1px solid var(--border);
     border-radius: 20px;
     padding: 22px;
-    background: rgba(255,255,255,0.02);
+    background: var(--surface-1);
   }
   
   .stat-card h3 {
@@ -66,7 +66,7 @@
   }
   
   .stat-card p {
-    color: #b5b5c8;
+    color: var(--text-soft);
   }
   
   @media (max-width: 700px) {
@@ -76,7 +76,7 @@
     }
   
     .stats-grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: 1fr 1fr;
     }
   }
 
@@ -88,7 +88,7 @@
   border-radius: 12px;
   padding: 12px 20px;
   background: var(--accent);
-  color: #080810;
+  color: var(--on-accent);
   font-weight: 600;
   cursor: pointer;
 }
@@ -110,7 +110,7 @@
   padding: 26px;
   border: 1px solid var(--border);
   border-radius: 24px;
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--surface-1);
 }
 .details-card h2 { margin-bottom: 18px; }
 
@@ -159,7 +159,7 @@
 
 .actions { display: flex; gap: 12px; margin-top: 20px; }
 
-.error-note { margin-top: 14px; color: #ff6b6b; }
+.error-note { margin-top: 14px; color: var(--danger); }
 .success-note { margin-top: 14px; color: var(--accent); }
 .empty-note { color: var(--muted); }
 
@@ -169,4 +169,13 @@
 @media (max-width: 520px) {
   .details-grid, .form-grid { grid-template-columns: 1fr; }
   .edit-btn { margin-left: 0; }
+}
+
+/* ---------- мобильный вид ---------- */
+@media (max-width: 768px) {
+  .profile-page { padding: 20px 14px 32px; }
+  .profile-card { padding: 20px; gap: 14px; }
+  .avatar { width: 72px; height: 72px; font-size: 1.6rem; }
+  .actions { flex-direction: column; }
+  .actions button { width: 100%; }
 }

@@ -1,9 +1,11 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { finalize } from 'rxjs';
 import { ClassesService } from '../../core/services/classes.service';
-import { FitnessClass, MusicSummary } from '../../core/models/class.model';
+import { FitnessClass } from '../../core/models/class.model';
+import { I18nService } from '../../core/i18n/i18n.service';
+import { LocalDatePipe, TranslatePipe } from '../../core/i18n/translate.pipe';
+import { MusicRoomComponent } from '../../shared/music-room/music-room.component';
 
 interface DateOption {
   value: string;
@@ -14,7 +16,7 @@ interface DateOption {
 @Component({
   selector: 'app-schedule',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TranslatePipe, LocalDatePipe, MusicRoomComponent],
   templateUrl: './schedule.component.html',
   styleUrls: ['./schedule.component.css']
 })
@@ -37,21 +39,15 @@ export class ScheduleComponent implements OnInit {
 
   levels: { value: string; label: string }[] = [];
   timesOfDay = [
-    { value: 'all', label: 'Any time' },
-    { value: 'morning', label: 'Morning (before 12:00)' },
-    { value: 'afternoon', label: 'Afternoon (12:00–17:00)' },
-    { value: 'evening', label: 'Evening (after 17:00)' }
+    { value: 'all', labelKey: 'schedule.anyTime' },
+    { value: 'morning', labelKey: 'schedule.morning' },
+    { value: 'afternoon', labelKey: 'schedule.afternoon' },
+    { value: 'evening', labelKey: 'schedule.evening' }
   ];
   halls: string[] = [];
 
-  // music voting
+  // какое занятие сейчас показывает «Музыкальную комнату»
   openMusicId: number | null = null;
-  musicByClass: Record<number, MusicSummary> = {};
-  musicLoadingId: number | null = null;
-  musicError = '';
-  readonly genreIcons: Record<string, string> = {
-    pop: '🎤', rock: '🎸', electronic: '🎧', hiphop: '🎙️', lofi: '🌙', latin: '💃'
-  };
   private trainerNames: string[] = [];
 
   dateOptions: DateOption[] = [];
@@ -59,7 +55,11 @@ export class ScheduleComponent implements OnInit {
   trainers: string[] = [];
   pendingBookingIds = new Set<number>();
 
-  constructor(public classesService: ClassesService, private cdr: ChangeDetectorRef) {}
+  constructor(
+    public classesService: ClassesService,
+    private cdr: ChangeDetectorRef,
+    private i18n: I18nService
+  ) {}
 
   ngOnInit(): void {
     this.directions = this.classesService.getDirections();
@@ -75,8 +75,13 @@ export class ScheduleComponent implements OnInit {
     this.loadClasses();
   }
 
-  loadClasses(): void {
-    this.loading = true;
+  loadError = '';
+
+  loadClasses(showSpinner = true): void {
+    if (showSpinner) {
+      this.loading = true;
+    }
+    this.loadError = '';
     this.classesService.getClasses().subscribe({
       next: (data) => {
         this.classes = [...data].sort(
@@ -90,10 +95,14 @@ export class ScheduleComponent implements OnInit {
         this.cdr.detectChanges();
       },
       error: () => {
-        this.classes = [];
-        this.filteredClasses = [];
-        this.dateOptions = [];
+        if (showSpinner) {
+          this.classes = [];
+          this.filteredClasses = [];
+          this.dateOptions = [];
+        }
+        this.loadError = 'schedule.loadError';  // ключ перевода
         this.loading = false;
+        this.cdr.detectChanges();
       }
     });
   }
@@ -139,7 +148,7 @@ export class ScheduleComponent implements OnInit {
       .filter(item => !this.onlyAvailable || this.freeSpots(item) > 0)
       .filter(item => !this.onlyMyBookings || this.isBooked(item.id))
       .filter(item => !this.upcomingOnly || new Date(item.datetime).getTime() >= now)
-      .filter(item => !query || [item.title, item.description, item.trainer, item.direction, item.hall]
+      .filter(item => !query || [item.title, item.description, item.trainer, item.direction, this.i18n.t('dir.' + item.direction), item.hall]
         .some(value => (value ?? '').toLowerCase().includes(query)));
 
     this.filteredClasses.sort((a, b) => {
@@ -203,23 +212,43 @@ export class ScheduleComponent implements OnInit {
     }
   }
 
+  // ---- booking / cancelling -------------------------------------------------
+
+  /** class id waiting for the "Are you sure?" answer */
+  confirmCancelId: number | null = null;
+  /** last error message per class, shown on the card */
+  actionErrors: Record<number, string> = {};
+
   book(id: number): void {
     if (this.isPending(id)) {
       return;
     }
 
+    delete this.actionErrors[id];
     this.pendingBookingIds.add(id);
-    this.classesService.bookClass(id)
-      .pipe(finalize(() => this.pendingBookingIds.delete(id)))
-      .subscribe({
-        next: () => {
-          this.updateLocalClass(id, 1);
-          this.applyFilters();
-        },
-        error: () => {
-          this.loadClasses();
-        }
-      });
+    this.cdr.detectChanges();
+
+    this.classesService.bookClass(id).subscribe({
+      next: () => {
+        this.pendingBookingIds.delete(id);          // must happen BEFORE the redraw
+        this.updateLocalClass(id, 1);
+        this.applyFilters();
+      },
+      error: (err) => {
+        this.pendingBookingIds.delete(id);
+        this.actionErrors[id] = this.errorText(err, this.i18n.t('schedule.bookError'));
+        this.loadClasses(false);                     // refresh counts silently, keeps the message
+      }
+    });
+  }
+
+  askCancel(id: number): void {
+    this.confirmCancelId = id;
+    delete this.actionErrors[id];
+  }
+
+  dismissCancel(): void {
+    this.confirmCancelId = null;
   }
 
   cancel(id: number): void {
@@ -227,59 +256,55 @@ export class ScheduleComponent implements OnInit {
       return;
     }
 
+    this.confirmCancelId = null;
+    delete this.actionErrors[id];
     this.pendingBookingIds.add(id);
-    this.classesService.cancelBooking(id)
-      .pipe(finalize(() => this.pendingBookingIds.delete(id)))
-      .subscribe({
-        next: () => {
-          if (this.openMusicId === id) { this.openMusicId = null; }
-          delete this.musicByClass[id];
-          this.updateLocalClass(id, -1);
-          this.applyFilters();
-        },
-        error: () => {
-          this.loadClasses();
-        }
-      });
-  }
+    this.cdr.detectChanges();
 
-  canVote(item: FitnessClass): boolean {
-    return this.isBooked(item.id) && new Date(item.datetime).getTime() > Date.now();
-  }
-
-  toggleMusic(item: FitnessClass): void {
-    if (this.openMusicId === item.id) {
-      this.openMusicId = null;
-      return;
-    }
-    this.openMusicId = item.id;
-    this.musicError = '';
-    this.musicLoadingId = item.id;
-    this.classesService.getMusic(item.id)
-      .pipe(finalize(() => { this.musicLoadingId = null; this.cdr.detectChanges(); }))
-      .subscribe({
-        next: (summary) => { this.musicByClass[item.id] = summary; },
-        error: () => { this.musicError = 'Could not load the vote. Please try again.'; }
-      });
-  }
-
-  vote(item: FitnessClass, genre: string): void {
-    const current = this.musicByClass[item.id];
-    const request = current?.my_vote === genre
-      ? this.classesService.removeMusicVote(item.id)   // click the same style again = take the vote back
-      : this.classesService.voteMusic(item.id, genre);
-    this.musicError = '';
-    request.subscribe({
-      next: (summary) => { this.musicByClass[item.id] = summary; this.cdr.detectChanges(); },
+    this.classesService.cancelBooking(id).subscribe({
+      next: () => {
+        this.pendingBookingIds.delete(id);          // must happen BEFORE the redraw
+        if (this.openMusicId === id) { this.openMusicId = null; }
+        this.updateLocalClass(id, -1);
+        this.applyFilters();
+      },
       error: (err) => {
-        this.musicError = err?.error?.error ?? 'Could not save your vote.';
-        this.cdr.detectChanges();
+        this.pendingBookingIds.delete(id);
+        this.actionErrors[id] = this.errorText(err, this.i18n.t('schedule.cancelError'));
+        this.loadClasses(false);
       }
     });
   }
 
-  votePercent(summary: MusicSummary, votes: number): number {
-    return summary.total_votes ? Math.round((votes / summary.total_votes) * 100) : 0;
+  private errorText(err: any, fallback: string): string {
+    if (err?.status === 0) {
+      return this.i18n.t('schedule.noConnection');
+    }
+    if (err?.status === 401) {
+      return this.i18n.t('schedule.sessionExpired');
+    }
+    if (err?.message === 'NO_ACTIVE_BOOKING') {
+      return this.i18n.t('schedule.noActiveBooking');
+    }
+    const serverText: string | undefined = err?.error?.error;
+    // известные ответы сервера показываем на выбранном языке
+    const known: Record<string, string> = {
+      'Already booked.': 'schedule.srv.alreadyBooked',
+      'No slots available.': 'schedule.srv.noSlots',
+      'This class has already started.': 'schedule.srv.started',
+      'The class has already started, it can no longer be cancelled.': 'schedule.srv.startedCancel',
+      'Class not found.': 'schedule.srv.notFound',
+      'Booking not found.': 'schedule.srv.bookingNotFound'
+    };
+    if (serverText && known[serverText]) {
+      return this.i18n.t(known[serverText]);
+    }
+    return serverText ?? err?.message ?? fallback;
+  }
+
+  /** открыть / закрыть «Музыкальную комнату» занятия */
+  toggleMusic(item: FitnessClass): void {
+    this.openMusicId = this.openMusicId === item.id ? null : item.id;
   }
 
   isBooked(id: number): boolean {

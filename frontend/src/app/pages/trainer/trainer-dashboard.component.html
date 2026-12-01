@@ -1,0 +1,237 @@
+<section class="trainer-page">
+
+  <!-- шапка -->
+  <header class="head">
+    <div>
+      <p class="eyebrow">{{ 'trainerPanel.eyebrow' | t }}</p>
+      <h1>{{ me()?.name || ('common.loading' | t) }}</h1>
+      @if (me()?.specialization) {
+        <p class="spec">{{ me()?.specialization }}</p>
+      }
+    </div>
+    <button type="button" class="ghost-btn" (click)="load()">↻ {{ 'trainerPanel.refresh' | t }}</button>
+  </header>
+
+  @if (loadError()) {
+    <div class="state error">
+      <p>{{ loadError() | t }}</p>
+      <button type="button" class="primary-btn" (click)="load()">{{ 'common.retry' | t }}</button>
+    </div>
+  }
+
+  <!-- статистика -->
+  @if (me(); as m) {
+    <div class="stats">
+      <div class="stat">
+        <strong>{{ m.stats.classes_upcoming }}</strong>
+        <span>{{ 'trainerPanel.stat.upcoming' | t }}</span>
+      </div>
+      <div class="stat">
+        <strong>{{ m.stats.classes_this_month }}</strong>
+        <span>{{ 'trainerPanel.stat.month' | t }}</span>
+      </div>
+      <div class="stat">
+        <strong>{{ m.stats.clients_total }}</strong>
+        <span>{{ 'trainerPanel.stat.clients' | t }}</span>
+      </div>
+      <div class="stat">
+        <strong>{{ m.stats.attendance_percent === null ? '—' : m.stats.attendance_percent + '%' }}</strong>
+        <span>{{ 'trainerPanel.stat.attendance' | t }}</span>
+      </div>
+      <div class="stat">
+        <strong>{{ m.stats.avg_fill_percent === null ? '—' : m.stats.avg_fill_percent + '%' }}</strong>
+        <span>{{ 'trainerPanel.stat.fill' | t }}</span>
+      </div>
+      <div class="stat">
+        <strong class="small">{{ m.stats.top_direction ? ('dir.' + m.stats.top_direction | t) : '—' }}</strong>
+        <span>{{ 'trainerPanel.stat.top' | t }}</span>
+      </div>
+    </div>
+  }
+
+  <!-- вкладки -->
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" [class.active]="tab() === 'classes'" (click)="tab.set('classes')">
+      {{ 'trainerPanel.tab.classes' | t }}
+    </button>
+    <button type="button" role="tab" [class.active]="tab() === 'card'" (click)="tab.set('card')">
+      {{ 'trainerPanel.tab.card' | t }}
+    </button>
+  </div>
+
+  <!-- ======================= ЗАНЯТИЯ ======================= -->
+  @if (tab() === 'classes') {
+    <div class="segment">
+      <button type="button" [class.active]="period() === 'upcoming'" (click)="period.set('upcoming')">
+        {{ 'trainerPanel.upcoming' | t }} · {{ upcoming().length }}
+      </button>
+      <button type="button" [class.active]="period() === 'past'" (click)="period.set('past')">
+        {{ 'trainerPanel.past' | t }} · {{ past().length }}
+      </button>
+    </div>
+
+    @if (loading()) {
+      <div class="state">{{ 'common.loading' | t }}</div>
+    } @else if (visible().length === 0) {
+      <div class="state">
+        {{ (period() === 'upcoming' ? 'trainerPanel.noUpcoming' : 'trainerPanel.noPast') | t }}
+      </div>
+    }
+
+    <div class="class-list">
+      @for (item of visible(); track item.id) {
+        <article class="class-card" [class.open]="openId() === item.id">
+          <button type="button" class="class-head" (click)="toggleClass(item)" [attr.aria-expanded]="openId() === item.id">
+            <div class="date-chip">
+              <span>{{ item.datetime | ldate:'weekday' }}</span>
+              <strong>{{ time(item.datetime) }}</strong>
+              <small>{{ item.datetime | ldate:'dayMonth' }}</small>
+            </div>
+
+            <div class="class-main">
+              <h3>{{ item.title }}</h3>
+              <p class="meta">
+                {{ 'dir.' + item.direction | t }} · {{ 'schedule.hall' | t }} {{ item.hall || '—' }}
+                · {{ item.duration }} {{ 'common.min' | t }} · {{ 'level.' + item.level | t }}
+              </p>
+              <div class="fill">
+                <div class="fill-bar"><span [style.width.%]="fillPercent(item)"></span></div>
+                <small>{{ 'trainerPanel.booked' | t: { n: item.booked_count, max: item.capacity } }}</small>
+              </div>
+              <div class="tags">
+                @if (item.music.final.genre; as g) {
+                  <span class="tag">{{ genreIcons[g] }} {{ 'genre.' + g | t }}</span>
+                }
+                @if (item.started && item.booked_count > 0) {
+                  <span class="tag" [class.warn]="item.marked_count < item.booked_count">
+                    {{ 'trainerPanel.marked' | t: { n: item.marked_count, max: item.booked_count } }}
+                  </span>
+                }
+              </div>
+            </div>
+
+            <span class="chevron" aria-hidden="true">›</span>
+          </button>
+
+          <!-- подробности занятия -->
+          @if (openId() === item.id) {
+            <div class="class-body">
+              @if (detailLoading() === item.id && !details()[item.id]) {
+                <p class="muted">{{ 'common.loading' | t }}</p>
+              }
+
+              @if (details()[item.id]; as full) {
+                @if (full.description) {
+                  <p class="desc">{{ full.description }}</p>
+                }
+
+                <!-- список клиентов -->
+                <div class="block-title">
+                  <h4>{{ 'trainerPanel.attendees' | t }} ({{ full.attendees?.length ?? 0 }})</h4>
+                  @if (full.started && (full.attendees?.length ?? 0) > 0) {
+                    <button type="button" class="link-btn" (click)="markAll(item)">✓ {{ 'trainerPanel.markAll' | t }}</button>
+                  }
+                </div>
+
+                @if (!full.started) {
+                  <p class="hint">{{ 'trainerPanel.markLater' | t }}</p>
+                }
+
+                @if ((full.attendees?.length ?? 0) === 0) {
+                  <p class="muted">{{ 'trainerPanel.noAttendees' | t }}</p>
+                } @else {
+                  <ul class="people">
+                    @for (p of full.attendees; track p.booking_id) {
+                      <li class="person">
+                        <div class="avatar">{{ initials(p) }}</div>
+                        <div class="person-info">
+                          <strong>{{ fullName(p) }}</strong>
+                          <span class="muted">
+                            &#64;{{ p.username }}
+                            @if (p.phone) { · <a [href]="'tel:' + p.phone">{{ p.phone }}</a> }
+                          </span>
+                          <span class="person-tags">
+                            @if (p.fitness_level) { <span class="mini">{{ 'level.' + p.fitness_level | t }}</span> }
+                            @if (p.goal) { <span class="mini">{{ 'goal.' + p.goal | t }}</span> }
+                          </span>
+                        </div>
+
+                        @if (full.started) {
+                          <div class="mark">
+                            <button type="button" class="yes" [class.active]="p.attended === true"
+                                    [disabled]="isPending(p.booking_id)" (click)="mark(item, p, true)"
+                                    [attr.aria-pressed]="p.attended === true" [title]="'trainerPanel.present' | t">
+                              ✓ <span>{{ 'trainerPanel.present' | t }}</span>
+                            </button>
+                            <button type="button" class="no" [class.active]="p.attended === false"
+                                    [disabled]="isPending(p.booking_id)" (click)="mark(item, p, false)"
+                                    [attr.aria-pressed]="p.attended === false" [title]="'trainerPanel.absent' | t">
+                              ✗ <span>{{ 'trainerPanel.absent' | t }}</span>
+                            </button>
+                          </div>
+                        }
+                      </li>
+                    }
+                  </ul>
+                }
+
+                @if (actionError()) {
+                  <p class="error-text">{{ actionError() }}</p>
+                }
+
+                <!-- «Музыкальная комната»: тренер рекомендует стиль, видит голосование, DJ и плейлист -->
+                <div class="block-title">
+                  <h4>🎵 {{ 'trainerPanel.music' | t }}</h4>
+                </div>
+                <app-music-room [classId]="item.id" [direction]="item.direction" mode="trainer"></app-music-room>
+              }
+            </div>
+          }
+        </article>
+      }
+    </div>
+  }
+
+  <!-- ======================= МОЯ КАРТОЧКА ======================= -->
+  @if (tab() === 'card') {
+    <form class="card-form" (ngSubmit)="saveCard()">
+      <p class="hint">{{ 'trainerPanel.cardHint' | t }}</p>
+
+      <label>
+        {{ 'trainerPanel.field.name' | t }}
+        <input [value]="me()?.name ?? ''" disabled />
+      </label>
+
+      <div class="row">
+        <label>
+          {{ 'trainerPanel.field.specialization' | t }}
+          <input name="specialization" [(ngModel)]="form.specialization" maxlength="255" required />
+        </label>
+        <label>
+          {{ 'trainerPanel.field.experience' | t }}
+          <input name="experience" [(ngModel)]="form.experience" maxlength="100" [placeholder]="'trainerPanel.field.experiencePh' | t" />
+        </label>
+      </div>
+
+      <label>
+        {{ 'trainerPanel.field.bio' | t }}
+        <textarea name="bio" rows="3" [(ngModel)]="form.bio"></textarea>
+      </label>
+
+      <label>
+        {{ 'trainerPanel.field.description' | t }}
+        <textarea name="description" rows="6" [(ngModel)]="form.description"></textarea>
+      </label>
+
+      @if (saveError()) { <p class="error-text">{{ saveError() }}</p> }
+      @if (saveMessage()) { <p class="ok-text">{{ saveMessage() }}</p> }
+
+      <div class="form-actions">
+        <button type="submit" class="primary-btn" [disabled]="saving()">
+          {{ (saving() ? 'profile.saving' : 'profile.save') | t }}
+        </button>
+        <button type="button" class="ghost-btn" (click)="resetCard()" [disabled]="saving()">{{ 'common.cancel' | t }}</button>
+      </div>
+    </form>
+  }
+</section>

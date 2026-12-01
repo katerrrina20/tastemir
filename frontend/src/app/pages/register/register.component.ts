@@ -2,11 +2,13 @@ import { ChangeDetectorRef, Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink, Router } from '@angular/router';
 import { AuthService, RegisterPayload } from '../../core/services/auth.service';
+import { I18nService } from '../../core/i18n/i18n.service';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, TranslatePipe],
   templateUrl: './register.component.html',
   styleUrl: './register.component.css'
 })
@@ -21,18 +23,23 @@ export class RegisterComponent {
   errorMessage = '';
   loading = false;
 
-  constructor(private auth: AuthService, private router: Router, private cdr: ChangeDetectorRef) {}
+  constructor(
+    private auth: AuthService,
+    private router: Router,
+    private cdr: ChangeDetectorRef,
+    private i18n: I18nService
+  ) {}
 
   onSubmit() {
     this.errorMessage = '';
 
     if (this.form.password !== this.confirmPassword) {
-      this.errorMessage = 'Passwords do not match.';
+      this.errorMessage = this.i18n.t('register.mismatch');
       return;
     }
 
     if (this.form.phone && !/^\+?[0-9\s()-]{7,20}$/.test(this.form.phone)) {
-      this.errorMessage = 'Enter a valid phone number, e.g. +7 700 123 45 67.';
+      this.errorMessage = this.i18n.t('register.badPhone');
       return;
     }
 
@@ -54,7 +61,7 @@ export class RegisterComponent {
 
   private extractError(err: any): string {
     if (err?.status === 0) {
-      return 'Cannot reach the server. Make sure the backend is running on http://127.0.0.1:8000.';
+      return this.i18n.t('common.serverDown');
     }
     const body = err?.error;
     if (body && typeof body === 'object') {
@@ -64,8 +71,8 @@ export class RegisterComponent {
       if (text) { return text; }
     }
     if (err?.status >= 500) {
-      return 'Server error. Check the backend terminal and make sure "python manage.py migrate" was run.';
+      return this.i18n.t('register.serverError');
     }
-    return 'Registration failed.';
+    return this.i18n.t('register.failed');
   }
 }

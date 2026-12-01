@@ -1,8 +1,8 @@
 <div class="auth-page">
     <div class="auth-card">
       <div class="auth-logo">TasTemir</div>
-      <h1>Create account</h1>
-      <p class="subtitle">Join FitBook today</p>
+      <h1>{{ 'register.title' | t }}</h1>
+      <p class="subtitle">{{ 'register.subtitle' | t }}</p>
   
       @if (errorMessage) {
         <div class="error-box">{{ errorMessage }}</div>
@@ -10,19 +10,19 @@
   
       <form (ngSubmit)="onSubmit()">
         <div class="field">
-          <label for="username">Username</label>
+          <label for="username">{{ 'register.username' | t }}</label>
           <input
             id="username"
             type="text"
             [(ngModel)]="form.username"
             name="username"
-            placeholder="Choose a username"
+            [placeholder]="'register.usernamePh' | t"
             required
           />
         </div>
   
         <div class="field">
-          <label for="email">Email</label>
+          <label for="email">{{ 'register.email' | t }}</label>
           <input
             id="email"
             type="email"
@@ -35,103 +35,103 @@
   
         <div class="field-row">
           <div class="field">
-            <label for="first_name">First name</label>
-            <input id="first_name" type="text" [(ngModel)]="form.first_name" name="first_name" placeholder="Anna" />
+            <label for="first_name">{{ 'register.firstName' | t }}</label>
+            <input id="first_name" type="text" [(ngModel)]="form.first_name" name="first_name" />
           </div>
           <div class="field">
-            <label for="last_name">Last name</label>
-            <input id="last_name" type="text" [(ngModel)]="form.last_name" name="last_name" placeholder="Smith" />
+            <label for="last_name">{{ 'register.lastName' | t }}</label>
+            <input id="last_name" type="text" [(ngModel)]="form.last_name" name="last_name" />
           </div>
         </div>
 
         <div class="field">
-          <label for="phone">Phone</label>
+          <label for="phone">{{ 'register.phone' | t }}</label>
           <input id="phone" type="tel" [(ngModel)]="form.phone" name="phone" placeholder="+7 700 123 45 67" />
         </div>
 
         <div class="field-row">
           <div class="field">
-            <label for="gender">Gender</label>
+            <label for="gender">{{ 'register.gender' | t }}</label>
             <select id="gender" [(ngModel)]="form.gender" name="gender">
-              <option value="not_specified">Prefer not to say</option>
-              <option value="female">Female</option>
-              <option value="male">Male</option>
-              <option value="other">Other</option>
+              <option value="not_specified">{{ 'gender.not_specified' | t }}</option>
+              <option value="female">{{ 'gender.female' | t }}</option>
+              <option value="male">{{ 'gender.male' | t }}</option>
+              <option value="other">{{ 'gender.other' | t }}</option>
             </select>
           </div>
           <div class="field">
-            <label for="birth_date">Date of birth</label>
+            <label for="birth_date">{{ 'register.birthDate' | t }}</label>
             <input id="birth_date" type="date" [(ngModel)]="form.birth_date" name="birth_date" [max]="today" />
           </div>
         </div>
 
         <div class="field">
-          <label for="city">City</label>
-          <input id="city" type="text" [(ngModel)]="form.city" name="city" placeholder="Almaty" />
+          <label for="city">{{ 'register.city' | t }}</label>
+          <input id="city" type="text" [(ngModel)]="form.city" name="city" [placeholder]="'register.cityPh' | t" />
         </div>
 
         <div class="field-row">
           <div class="field">
-            <label for="fitness_level">Fitness level</label>
+            <label for="fitness_level">{{ 'register.level' | t }}</label>
             <select id="fitness_level" [(ngModel)]="form.fitness_level" name="fitness_level">
-              <option value="">Not set</option>
-              <option value="beginner">Beginner</option>
-              <option value="intermediate">Intermediate</option>
-              <option value="advanced">Advanced</option>
+              <option value="">{{ 'common.notSet' | t }}</option>
+              <option value="beginner">{{ 'level.beginner' | t }}</option>
+              <option value="intermediate">{{ 'level.intermediate' | t }}</option>
+              <option value="advanced">{{ 'level.advanced' | t }}</option>
             </select>
           </div>
           <div class="field">
-            <label for="goal">Goal</label>
+            <label for="goal">{{ 'register.goal' | t }}</label>
             <select id="goal" [(ngModel)]="form.goal" name="goal">
-              <option value="">Not set</option>
-              <option value="weight_loss">Weight loss</option>
-              <option value="muscle_gain">Muscle gain</option>
-              <option value="endurance">Endurance</option>
-              <option value="flexibility">Flexibility</option>
-              <option value="general_fitness">General fitness</option>
+              <option value="">{{ 'common.notSet' | t }}</option>
+              <option value="weight_loss">{{ 'goal.weight_loss' | t }}</option>
+              <option value="muscle_gain">{{ 'goal.muscle_gain' | t }}</option>
+              <option value="endurance">{{ 'goal.endurance' | t }}</option>
+              <option value="flexibility">{{ 'goal.flexibility' | t }}</option>
+              <option value="general_fitness">{{ 'goal.general_fitness' | t }}</option>
             </select>
           </div>
         </div>
 
         <div class="field">
-          <label for="role">I am a...</label>
+          <label for="role">{{ 'register.role' | t }}</label>
           <select id="role" [(ngModel)]="form.role" name="role">
-            <option value="user">Regular User</option>
-            <option value="admin">Fitness Center Admin</option>
+            <option value="user">{{ 'register.roleUser' | t }}</option>
+            <option value="admin">{{ 'register.roleAdmin' | t }}</option>
           </select>
         </div>
   
         <div class="field">
-          <label for="password">Password</label>
+          <label for="password">{{ 'register.password' | t }}</label>
           <input
             id="password"
             type="password"
             [(ngModel)]="form.password"
             name="password"
-            placeholder="Create a password"
+            [placeholder]="'register.passwordPh' | t"
             required
           />
         </div>
   
         <div class="field">
-          <label for="confirmPassword">Confirm Password</label>
+          <label for="confirmPassword">{{ 'register.confirm' | t }}</label>
           <input
             id="confirmPassword"
             type="password"
             [(ngModel)]="confirmPassword"
             name="confirmPassword"
-            placeholder="Repeat your password"
+            [placeholder]="'register.confirmPh' | t"
             required
           />
         </div>
   
         <button type="submit" class="btn-primary" [disabled]="loading">
-          {{ loading ? 'Creating account...' : 'Register' }}
+          {{ (loading ? 'register.submitting' : 'register.submit') | t }}
         </button>
       </form>
   
       <p class="switch-link">
-        Already have an account? <a routerLink="/login">Sign in</a>
+        {{ 'register.haveAccount' | t }} <a routerLink="/login">{{ 'register.signIn' | t }}</a>
       </p>
     </div>
   </div>

@@ -146,7 +146,7 @@
   display: flex; align-items: center; justify-content: center;
   transition: all 0.2s;
 }
-.modal-close:hover { border-color: #ff4d6d; color: #ff4d6d; }
+.modal-close:hover { border-color: var(--danger); color: var(--danger); }
 
 .modal-header { display: flex; gap: 1.25rem; align-items: center; margin-bottom: 1.5rem; }
 .modal-avatar {
@@ -236,4 +236,30 @@
   font-weight: 500;
   padding: 0.4rem 0.9rem;
   border-radius: var(--radius-sm);
+}
+
+/* ---------- мобильный вид ---------- */
+/* исправление: карточки не меньше 900px вылезали за экран на телефоне и планшете */
+.trainers-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 900px), 1fr)); }
+
+@media (max-width: 768px) {
+  .trainers-page { min-height: auto; padding: 2.5rem 1.25rem; }
+  .page-header { margin-bottom: 1.75rem; }
+  .trainer-card { padding: 1.25rem; }
+  .trainer-info h3 { font-size: 1.3rem; }
+  .bio, .experience { font-size: 0.92rem; }
+  .modal-header { gap: 1rem; }
+  .modal-sections { grid-template-columns: 1fr; gap: 1rem; }
+
+  /* окно открывается снизу, как в мобильных приложениях */
+  .modal-overlay { align-items: flex-end; padding: 0; }
+  .modal {
+    max-width: none;
+    max-height: 88vh;
+    overflow-y: auto;
+    border-radius: 22px 22px 0 0;
+    border-bottom: none;
+    padding: 1.5rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom));
+  }
+
 }

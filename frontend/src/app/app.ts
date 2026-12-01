@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { NavbarComponent } from './shared/navbar/navbar.component';
+import { PwaService } from './core/pwa/pwa.service';
 
 @Component({
   selector: 'app-root',
@@ -8,4 +9,8 @@ import { NavbarComponent } from './shared/navbar/navbar.component';
   imports: [RouterOutlet, NavbarComponent],
   templateUrl: './app.html',
 })
-export class AppComponent {}
+export class AppComponent {
+  constructor(pwa: PwaService) {
+    pwa.init();
+  }
+}

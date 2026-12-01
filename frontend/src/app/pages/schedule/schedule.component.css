@@ -27,7 +27,7 @@
   
   .ghost-btn {
     border: 1px solid var(--border-accent);
-    background: rgba(255, 255, 255, 0.02);
+    background: var(--surface-1);
     color: var(--text);
     border-radius: 12px;
     padding: 12px 16px;
@@ -72,7 +72,7 @@
   .day-pill {
     border: 1px solid var(--border);
     border-radius: 18px;
-    background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+    background: linear-gradient(180deg, var(--surface-1), var(--surface-1));
     color: var(--text);
     min-height: 78px;
     display: flex;
@@ -85,7 +85,7 @@
   }
   
   .day-pill span {
-    color: #a8a8be;
+    color: var(--text-soft);
     font-size: 14px;
   }
   
@@ -110,11 +110,11 @@
     display: grid;
     grid-template-columns: 110px 6px 1fr;
     gap: 16px;
-    background: linear-gradient(180deg, rgba(20,20,40,0.95), rgba(13,13,25,0.95));
+    background: var(--card-gradient);
     border: 1px solid var(--border);
     border-radius: 20px;
     padding: 18px;
-    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+    box-shadow: var(--shadow);
   }
   
   .time-block {
@@ -130,14 +130,14 @@
   }
   
   .duration {
-    color: #9a9ab0;
+    color: var(--text-soft);
     font-size: 0.95rem;
   }
   
   .accent-line {
     width: 6px;
     border-radius: 999px;
-    background: linear-gradient(180deg, #c8f52d, #8ed600);
+    background: linear-gradient(180deg, var(--accent), var(--accent-2));
   }
   
   .title-row {
@@ -157,7 +157,7 @@
     flex-shrink: 0;
     border-radius: 999px;
     padding: 8px 12px;
-    background: rgba(200, 245, 45, 0.12);
+    background: var(--accent-dim);
     color: var(--accent);
     border: 1px solid var(--border-accent);
     font-size: 13px;
@@ -166,7 +166,7 @@
   .meta,
   .description,
   .spots {
-    color: #d6d6df;
+    color: var(--text-soft);
     margin-top: 6px;
   }
   
@@ -176,7 +176,7 @@
   }
   
   .description {
-    color: #a8a8be;
+    color: var(--text-soft);
     max-width: 760px;
   }
   
@@ -193,7 +193,7 @@
   
   .book-btn {
     background: var(--accent);
-    color: #121212;
+    color: var(--on-accent);
   }
   
   .book-btn:hover {
@@ -210,7 +210,7 @@
   
   .cancel-btn {
     background: rgba(255, 94, 94, 0.14);
-    color: #ff8f8f;
+    color: var(--danger);
     border: 1px solid rgba(255, 94, 94, 0.3);
   }
   
@@ -223,7 +223,7 @@
     border-radius: 18px;
     padding: 30px;
     text-align: center;
-    background: rgba(255,255,255,0.02);
+    background: var(--surface-1);
   }
   
   .empty-state h3 {
@@ -232,7 +232,7 @@
   }
   
   .empty-state p {
-    color: #a8a8be;
+    color: var(--text-soft);
   }
   
   @media (max-width: 900px) {
@@ -303,7 +303,7 @@
   align-items: center;
   gap: 18px;
   margin-bottom: 18px;
-  color: #b5b5c8;
+  color: var(--text-soft);
   font-size: 0.92rem;
 }
 
@@ -346,12 +346,12 @@
   padding: 16px;
   border-radius: 16px;
   border: 1px solid var(--border);
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--surface-1);
 }
 
 .music-title { font-weight: 600; margin-bottom: 4px; }
 .music-hint { color: var(--muted); font-size: 0.82rem; margin: 4px 0 10px; }
-.music-error { color: #ff6b6b; font-size: 0.85rem; margin-top: 8px; }
+.music-error { color: var(--danger); font-size: 0.85rem; margin-top: 8px; }
 
 .genre-row {
   display: grid;
@@ -369,14 +369,14 @@
   text-align: left;
 }
 
-.genre-row:hover { background: rgba(255, 255, 255, 0.05); }
+.genre-row:hover { background: var(--surface-2); }
 .genre-row.mine { border-color: var(--accent); background: var(--accent-dim); }
 .genre-row.leading .genre-name { font-weight: 700; }
 
 .genre-bar {
   height: 8px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--surface-3);
   overflow: hidden;
 }
 
@@ -392,4 +392,52 @@
 
 @media (max-width: 520px) {
   .genre-row { grid-template-columns: 120px 1fr 28px; }
+}
+
+
+.confirm-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 107, 107, 0.4);
+  background: rgba(255, 107, 107, 0.06);
+}
+
+.keep-btn {
+  border: 1px solid var(--border-accent);
+  background: transparent;
+  color: var(--text);
+  border-radius: 12px;
+  padding: 10px 16px;
+  cursor: pointer;
+}
+
+.action-error {
+  margin-top: 10px;
+  color: var(--danger);
+  font-size: 0.9rem;
+}
+
+.error-state { border-color: rgba(255, 107, 107, 0.4); }
+
+/* ---------- мобильный вид ---------- */
+@media (max-width: 768px) {
+  .schedule-page { padding: 20px 14px 32px; }
+  /* ряд дат прокручивается пальцем вбок, как в приложениях */
+  .days-row {
+    display: flex !important;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+  .days-row::-webkit-scrollbar { display: none; }
+  .day-pill { flex: 0 0 auto; min-width: 92px; scroll-snap-align: start; }
+  .toggles-row { gap: 10px; }
+  .book-btn, .cancel-btn, .music-btn { width: 100%; }
 }

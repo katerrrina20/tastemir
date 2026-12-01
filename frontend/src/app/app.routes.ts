@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, adminGuard } from './core/guards/auth.guard';
+import { authGuard, adminGuard, trainerGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
   { path: '', redirectTo: '/about', pathMatch: 'full' },
@@ -11,6 +11,8 @@ export const routes: Routes = [
 
   { path: 'schedule', canActivate: [authGuard], loadComponent: () => import('./pages/schedule/schedule.component').then(m => m.ScheduleComponent) },
   { path: 'profile', canActivate: [authGuard], loadComponent: () => import('./pages/profile/profile.component').then(m => m.ProfileComponent) },
+
+  { path: 'trainer', canActivate: [trainerGuard], loadComponent: () => import('./pages/trainer/trainer-dashboard.component').then(m => m.TrainerDashboardComponent) },
 
   { path: 'admin/classes', canActivate: [adminGuard], loadComponent: () => import('./pages/admin/classes/classes.component').then(m => m.ClassesComponent) },
 

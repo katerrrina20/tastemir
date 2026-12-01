@@ -4,11 +4,13 @@ import { FormsModule } from '@angular/forms';
 import { finalize } from 'rxjs';
 import { ClassesService } from '../../../core/services/classes.service';
 import { FitnessClass, FitnessDirection, FitnessLevel } from '../../../core/models/class.model';
+import { I18nService } from '../../../core/i18n/i18n.service';
+import { LocalDatePipe, TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 @Component({
   selector: 'app-classes',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TranslatePipe, LocalDatePipe],
   templateUrl: './classes.component.html',
   styleUrl: './classes.component.css'
 })
@@ -54,7 +56,8 @@ export class ClassesComponent implements OnInit {
 
   constructor(
     private classesService: ClassesService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private i18n: I18nService
   ) {}
 
   ngOnInit(): void {
@@ -71,7 +74,7 @@ export class ClassesComponent implements OnInit {
         }
       },
       error: () => {
-        this.formError = 'Failed to load trainers. Please refresh the page.';
+        this.formError = this.i18n.t('admin.loadTrainersError');
       }
     });
   }
@@ -83,7 +86,7 @@ export class ClassesComponent implements OnInit {
         this.cdr.detectChanges();
       },
       error: () => {
-        this.formError = 'Failed to load classes.';
+        this.formError = this.i18n.t('admin.loadClassesError');
       }
     });
   }
@@ -120,7 +123,11 @@ export class ClassesComponent implements OnInit {
           this.loadClasses();
         },
         error: (err) => {
-          this.formError = err?.error?.error || err?.message || 'Failed to add class.';
+          this.formError = err?.status === 0
+            ? this.i18n.t('common.serverDown')
+            : err?.message === 'TRAINER_NOT_FOUND'
+              ? this.i18n.t('admin.trainerNotFound')
+              : err?.error?.error || err?.message || this.i18n.t('admin.addError');
         }
       });
   }
@@ -145,7 +152,7 @@ export class ClassesComponent implements OnInit {
         },
         error: () => {
           this.classes = previousClasses;
-          this.formError = 'Failed to delete class.';
+          this.formError = this.i18n.t('admin.deleteError');
         }
       });
   }

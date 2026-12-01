@@ -1,0 +1,186 @@
+@if (loading()) {
+  <p class="muted">{{ 'common.loading' | t }}</p>
+}
+
+@if (summary(); as s) {
+  <div class="room" [class.busy]="busy()">
+
+    <!-- ============ СЕЙЧАС ИГРАЕТ ============ -->
+    <div class="now-playing" [class.empty]="!s.final.genre">
+      <div class="eq" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="np-text">
+        <small>{{ (s.voting_open ? 'music.nowWinning' : 'music.playedAt') | t }}</small>
+        @if (s.final.genre) {
+          <strong>{{ genreIcons[s.final.genre] }} {{ 'genre.' + s.final.genre | t }}</strong>
+          <span class="source">{{ 'music.source.' + s.final.source | t: { name: s.dj?.name ?? '' } }}</span>
+        } @else {
+          <strong>🎶 {{ 'music.noPickYet' | t }}</strong>
+        }
+      </div>
+    </div>
+
+    <!-- подсказка по темпу -->
+    @if (tempo(); as tp) {
+      <p class="tempo">
+        ⏱ {{ 'music.tempoTip' | t: { dir: ('dir.' + direction | t), bpm: tp.bpm } }}
+        @for (g of tp.genres; track g) { <span class="chip-mini">{{ genreIcons[g] }} {{ 'genre.' + g | t }}</span> }
+      </p>
+    }
+
+    <!-- ============ ТРЕНЕР РЕКОМЕНДУЕТ ============ -->
+    @if (mode === 'trainer') {
+      <div class="card trainer-edit">
+        <h5>🎙 {{ 'music.trainerTitle' | t }}</h5>
+        <p class="muted">{{ 'music.trainerHint' | t }}</p>
+        <div class="chips">
+          @for (o of s.options; track o.genre) {
+            <button type="button" class="chip" [class.on]="trainerGenre === o.genre" (click)="trainerGenre = o.genre">
+              {{ genreIcons[o.genre] }} {{ 'genre.' + o.genre | t }}
+            </button>
+          }
+        </div>
+        <input [(ngModel)]="trainerNote" maxlength="200" [placeholder]="'music.trainerNotePh' | t" />
+        <div class="row-actions">
+          <button type="button" class="btn" [disabled]="busy() || !trainerGenre" (click)="saveTrainerPick()">{{ 'music.save' | t }}</button>
+          @if (s.trainer_pick.genre) {
+            <button type="button" class="btn ghost" [disabled]="busy()" (click)="clearTrainerPick()">{{ 'music.clear' | t }}</button>
+          }
+          @if (trainerSaved()) { <span class="ok">✓ {{ 'music.saved' | t }}</span> }
+        </div>
+      </div>
+    } @else if (s.trainer_pick.genre) {
+      <div class="card trainer-pick">
+        <span class="badge">🎙 {{ 'music.trainerRecommends' | t }}</span>
+        <strong>{{ genreIcons[s.trainer_pick.genre] }} {{ 'genre.' + s.trainer_pick.genre | t }}</strong>
+        @if (s.trainer_pick.note) { <q>{{ s.trainer_pick.note }}</q> }
+      </div>
+    }
+
+    <!-- ============ DJ ЗАНЯТИЯ ============ -->
+    @if (s.dj; as dj) {
+      <div class="card dj" [class.me]="dj.is_me">
+        <div class="dj-head">
+          <span class="vinyl" aria-hidden="true">💿</span>
+          <div>
+            <span class="badge gold">🎧 {{ 'music.djTitle' | t }}</span>
+            <strong>{{ dj.is_me ? ('music.djYou' | t) : dj.name }}</strong>
+            <small class="muted">{{ levelIcons[dj.level] }} {{ 'music.level.' + dj.level | t }} · {{ 'music.visits' | t: { n: dj.visits } }}</small>
+          </div>
+        </div>
+
+        @if (dj.is_me && s.voting_open && mode === 'client') {
+          <p class="muted">{{ 'music.djYouHint' | t }}</p>
+          <div class="chips">
+            @for (o of s.options; track o.genre) {
+              <button type="button" class="chip" [class.on]="dj.genre === o.genre" [disabled]="busy()" (click)="djPick(o.genre)">
+                {{ genreIcons[o.genre] }} {{ 'genre.' + o.genre | t }}
+              </button>
+            }
+          </div>
+          @if (dj.genre) {
+            <button type="button" class="link" (click)="djPick(null)">↩ {{ 'music.djRelease' | t }}</button>
+          }
+        } @else if (dj.genre) {
+          <p class="muted">{{ 'music.djChose' | t: { name: dj.name } }} {{ genreIcons[dj.genre] }} {{ 'genre.' + dj.genre | t }}</p>
+        } @else {
+          <p class="muted">{{ 'music.djNotChosen' | t }}</p>
+        }
+      </div>
+    } @else if (mode === 'client') {
+      <p class="muted small">🎧 {{ 'music.djNone' | t }}</p>
+    }
+
+    <!-- ============ ГОЛОСОВАНИЕ ============ -->
+    <div class="card">
+      <div class="card-head">
+        <h5>🗳 {{ 'music.voteTitle' | t }}</h5>
+        <small class="muted">{{ 'schedule.votes' | t: { n: s.total_votes } }}</small>
+      </div>
+
+      @if (mode === 'client' && s.is_booked) {
+        <p class="level-line">
+          {{ levelIcons[s.my_level.key] }} {{ 'music.yourLevel' | t }}: <b>{{ 'music.level.' + s.my_level.key | t }}</b>
+          — {{ 'music.weight' | t: { w: s.my_level.weight } }}
+          @if (toNext(); as n) { <span class="muted">· {{ 'music.toNext' | t: { n: n } }}</span> }
+        </p>
+      }
+
+      <div class="votes">
+        @for (o of sortedOptions(); track o.genre) {
+          <button type="button" class="vote-row"
+                  [class.mine]="s.my_vote === o.genre"
+                  [class.lead]="s.leading === o.genre"
+                  [disabled]="mode !== 'client' || !s.is_booked || !s.voting_open || busy()"
+                  (click)="vote(o.genre)">
+            <span class="name">{{ genreIcons[o.genre] }} {{ 'genre.' + o.genre | t }}</span>
+            <span class="bar"><span [style.width.%]="percent(o.points)"></span></span>
+            <span class="pts" [title]="'music.pointsTitle' | t: { n: o.votes }">{{ o.points }}</span>
+          </button>
+        }
+      </div>
+
+      <details class="levels">
+        <summary>{{ 'music.howWeights' | t }}</summary>
+        <ul>
+          @for (l of levels; track l.key) {
+            <li>{{ levelIcons[l.key] }} <b>{{ 'music.level.' + l.key | t }}</b> — {{ 'music.visits' | t: { n: l.range } }} → ×{{ l.weight }}</li>
+          }
+        </ul>
+        <p class="muted small">{{ 'music.djRule' | t }}</p>
+      </details>
+    </div>
+
+    <!-- ============ ПЛЕЙЛИСТ ============ -->
+    <div class="card">
+      <div class="card-head">
+        <h5>📼 {{ 'music.playlistTitle' | t }}</h5>
+        <small class="muted">{{ s.playlist.length }}</small>
+      </div>
+
+      @if (s.playlist.length === 0) {
+        <p class="muted">{{ 'music.playlistEmpty' | t }}</p>
+      }
+
+      <ol class="playlist">
+        @for (t of s.playlist; track t.id; let i = $index) {
+          <li [class.top]="i === 0 && t.likes > 0">
+            <span class="num">{{ i === 0 && t.likes > 0 ? '👑' : i + 1 }}</span>
+            <div class="track">
+              <strong>{{ t.title }}</strong>
+              <small class="muted">{{ t.artist }} · {{ 'music.by' | t: { name: t.mine ? ('music.you' | t) : t.by } }}</small>
+              <span class="links">
+                <a [href]="spotifyUrl(t)" target="_blank" rel="noopener">Spotify ↗</a>
+                <a [href]="youtubeUrl(t)" target="_blank" rel="noopener">YouTube Music ↗</a>
+              </span>
+            </div>
+            <button type="button" class="like" [class.on]="t.liked_by_me"
+                    [disabled]="mode !== 'client' || !s.is_booked || !s.voting_open || busy()"
+                    (click)="toggleLike(t)" [attr.aria-pressed]="t.liked_by_me">
+              {{ t.liked_by_me ? '❤' : '♡' }} {{ t.likes }}
+            </button>
+            @if (canRemove(t)) {
+              <button type="button" class="remove" [disabled]="busy()" (click)="removeTrack(t)" [title]="'music.remove' | t">✕</button>
+            }
+          </li>
+        }
+      </ol>
+
+      @if (mode === 'client' && s.can_suggest) {
+        <form class="add-track" (ngSubmit)="addTrack()">
+          <input name="artist" [(ngModel)]="artist" maxlength="100" [placeholder]="'music.artistPh' | t" />
+          <input name="title" [(ngModel)]="title" maxlength="100" [placeholder]="'music.titlePh' | t" />
+          <button type="submit" class="btn" [disabled]="busy()">＋ {{ 'music.addTrack' | t }}</button>
+        </form>
+        <p class="muted small">{{ 'music.trackLimit' | t: { n: s.max_tracks } }}</p>
+      }
+    </div>
+
+    @if (!s.voting_open && mode === 'client') {
+      <p class="muted small">🔒 {{ 'music.err.closed' | t }}</p>
+    }
+  </div>
+}
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
