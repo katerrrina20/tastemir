@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Lecture time** | Tuesday, 17:00–20:00 |
-| **Group** | [fill in: group number and name] |
+| **Group** | Team 10- TasTemir |
 | **Team** | 10 |
 | **Project** | TasTemir — Gym Booking System |
 
@@ -11,7 +11,7 @@
 
 | Student ID | GitHub | My contribution |
 |---|---|---|
-| 24B031139 | [fill in] | Security and roles (user / admin permissions), gamification in profiles, subscriptions and visit tracker |
+| 24B031139 | [ayaulym-akj](https://github.com/ayaulym-akj) | Security and roles (user / admin permissions), gamification in profiles, subscriptions and visit tracker |
 | 24B031918 | [dariyanaz](https://github.com/dariyanaz) | Frontend: admin panel, class duration, trainer panel and attendance, time-zone fix, RU/KZ/EN, mobile view and PWA, light theme, Music room |
 | 24B032097 | [fill in] | Project manager (GitHub, task split); frontend: filters, user profile, music voting; booking cancellation; wallet and membership plans |
 | 25B032321 | [fill in] | Booking process and cancellation fixes; server and deployment |
