@@ -1,3 +1,4 @@
+import { API_URL } from '../api-url';
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
@@ -21,7 +22,7 @@ export interface AuthResponse   { access: string; refresh?: string; }
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private readonly API = 'http://127.0.0.1:8000/api';
+  private readonly API = API_URL;
   constructor(private http: HttpClient, private router: Router) {}
 
   login(payload: LoginPayload): Observable<AuthResponse> {

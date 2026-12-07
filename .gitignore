@@ -17,3 +17,6 @@ dist/
 # Системное
 .DS_Store
 .vscode/
+
+# Сервер
+back/staticfiles/

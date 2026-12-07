@@ -1,3 +1,4 @@
+import { API_URL } from '../api-url';
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -60,7 +61,7 @@ export interface TrainerClass {
 /** Запросы кабинета тренера к backend (/api/trainer/...) */
 @Injectable({ providedIn: 'root' })
 export class TrainerService {
-  private readonly API = 'http://127.0.0.1:8000/api';
+  private readonly API = API_URL;
 
   constructor(private http: HttpClient) {}
 
