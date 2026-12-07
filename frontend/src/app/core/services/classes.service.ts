@@ -1,3 +1,4 @@
+import { API_URL } from '../api-url';
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, catchError, forkJoin, map, of, switchMap, throwError } from 'rxjs';
@@ -43,7 +44,7 @@ export interface MembershipPlan { id: string; name: string; sessions: number; pr
   providedIn: 'root'
 })
 export class ClassesService {
-  private readonly API = 'http://127.0.0.1:8000/api';
+  private readonly API = API_URL;
   private bookingIdByClassId = new Map<number, number>();
   private bookedClassIds = new Set<number>();
   private lastLoadedClasses: FitnessClass[] = [];

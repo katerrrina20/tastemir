@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru" data-beasties-container>
+<head>
+  <meta charset="utf-8">
+  <title>TasTemir Fitness</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="TasTemir Fitness — расписание, тренеры и запись на занятия">
+
+  <!-- приложение (PWA) -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#080810">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="TasTemir">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+
+  <!-- тема ставится до загрузки Angular, чтобы страница не «мигала» тёмным -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('theme');
+        if (t !== 'light' && t !== 'dark') {
+          t = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        }
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<style>:root{--accent:#c8f52d;--accent-dim:rgba(200, 245, 45, .12);--accent-glow:rgba(200, 245, 45, .25);--bg:#080810;--bg2:#0e0e1a;--bg3:#141428;--text:#f0f0f0;--muted:#6b6b8a;--border:rgba(255,255,255,.07);--border-accent:rgba(200, 245, 45, .3);--radius:14px;--radius-sm:8px;--accent-2:#8ed600;--on-accent:#0b0b12;--text-soft:#b5b5c8;--placeholder:#3a3a55;--surface-1:rgba(255,255,255,.025);--surface-2:rgba(255,255,255,.05);--surface-3:rgba(255,255,255,.075);--card-gradient:linear-gradient(180deg, rgba(20,20,40,.95), rgba(13,13,25,.95));--header-bg:rgba(8, 8, 16, .88);--danger:#ff6b6b;--warn:#ffd25a;--shadow:0 10px 30px rgba(0,0,0,.25);color-scheme:dark}body{transition:background-color .3s ease,color .3s ease}*{margin:0;padding:0;box-sizing:border-box}body{font-family:DM Sans,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;overflow-x:hidden}html{-webkit-text-size-adjust:100%}body{min-height:100vh;min-height:100dvh}@media(max-width:768px){body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}}@media(display-mode:standalone){body{overscroll-behavior-y:none}}</style><link rel="stylesheet" href="styles-3GL53X3R.css" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="styles-3GL53X3R.css"></noscript><link rel="preload" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" as="style"></head>
+<body>
+  <app-root></app-root>
+<link rel="modulepreload" href="chunk-PRCEQEHH.js"><link rel="modulepreload" href="chunk-G2EKAY5Y.js"><link rel="modulepreload" href="chunk-LXYS6OGW.js"><link rel="modulepreload" href="chunk-EVP4GYUP.js"><script src="main-Q64V642P.js" type="module"></script></body>
+</html>

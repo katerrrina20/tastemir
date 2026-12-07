@@ -168,3 +168,25 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
+
+# >>> deploy settings (apply_deploy.py)
+# Секретный ключ, DEBUG и адреса уже читаются из back/.env выше. Здесь - только то,
+# что нужно для работы на сервере. Локальный запуск этот блок не меняет.
+if not DEBUG:
+    CSRF_TRUSTED_ORIGINS = ['https://' + h for h in ALLOWED_HOSTS if h not in ('localhost', '127.0.0.1')]
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+
+# Стили админки и собранный Angular раздаёт WhiteNoise.
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+_sec = 'django.middleware.security.SecurityMiddleware'
+if 'whitenoise.middleware.WhiteNoiseMiddleware' not in MIDDLEWARE:
+    MIDDLEWARE.insert(MIDDLEWARE.index(_sec) + 1, 'whitenoise.middleware.WhiteNoiseMiddleware')
+
+# Папка с собранным Angular (см. инструкцию: npm run build, затем копирование сюда).
+FRONTEND_BUILD = BASE_DIR / 'frontend_build'
+if FRONTEND_BUILD.exists():
+    WHITENOISE_ROOT = FRONTEND_BUILD
+    WHITENOISE_INDEX_FILE = True
+# <<< deploy settings
