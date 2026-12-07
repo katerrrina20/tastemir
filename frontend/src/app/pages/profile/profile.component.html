@@ -92,7 +92,7 @@
         <div><dt>{{ 'profile.gender' | t }}</dt><dd>{{ label('gender', profile.gender) }}</dd></div>
         <div><dt>{{ 'profile.age' | t }}</dt><dd>{{ profile.age !== null ? profile.age : '—' }}</dd></div>
         <div><dt>{{ 'profile.birthDate' | t }}</dt><dd>{{ profile.birth_date | ldate }}</dd></div>
-        <div><dt>{{ 'profile.city' | t }}</dt><dd>{{ profile.city || '—' }}</dd></div>
+        <div><dt>{{ 'profile.city' | t }}</dt><dd>{{ cityLabel(profile.city) }}</dd></div>
         <div><dt>{{ 'profile.level' | t }}</dt><dd>{{ label('level', profile.fitness_level) }}</dd></div>
         <div><dt>{{ 'profile.goal' | t }}</dt><dd>{{ label('goal', profile.goal) }}</dd></div>
         <div><dt>{{ 'profile.memberSince' | t }}</dt><dd>{{ profile.date_joined | ldate }}</dd></div>
@@ -115,7 +115,14 @@
           </select>
         </label>
         <label>{{ 'profile.birthDate' | t }}<input type="date" [(ngModel)]="form.birth_date" name="birth_date" [max]="today" /></label>
-        <label>{{ 'profile.city' | t }}<input [(ngModel)]="form.city" name="city" /></label>
+        <label>{{ 'profile.city' | t }}
+          <select [(ngModel)]="form.city" name="city">
+            <option value="">{{ 'common.notSet' | t }}</option>
+            <option value="Almaty">{{ 'city.Almaty' | t }}</option>
+            <option value="Astana">{{ 'city.Astana' | t }}</option>
+            <option value="Shymkent">{{ 'city.Shymkent' | t }}</option>
+          </select>
+        </label>
         <label>{{ 'profile.level' | t }}
           <select [(ngModel)]="form.fitness_level" name="fitness_level">
             <option value="">{{ 'common.notSet' | t }}</option>

@@ -5,6 +5,7 @@ import { ClassesService } from '../../core/services/classes.service';
 import { ClassLocation, FitnessClass } from '../../core/models/class.model';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { LocalDatePipe, TranslatePipe } from '../../core/i18n/translate.pipe';
+import { AuthService } from '../../core/services/auth.service';
 import { MusicRoomComponent } from '../../shared/music-room/music-room.component';
 
 interface DateOption {
@@ -60,7 +61,8 @@ export class ScheduleComponent implements OnInit {
   constructor(
     public classesService: ClassesService,
     private cdr: ChangeDetectorRef,
-    private i18n: I18nService
+    private i18n: I18nService,
+    private auth: AuthService
   ) {}
 
   ngOnInit(): void {
@@ -83,6 +85,24 @@ export class ScheduleComponent implements OnInit {
       error: () => {}
     });
     this.loadClasses();
+    this.applyHomeCity();
+  }
+
+  /** Город из профиля клиента сразу ставится в фильтр расписания (его можно поменять вручную) */
+  private applyHomeCity(): void {
+    if (!this.auth.isLoggedIn()) return;
+    this.classesService.getProfile().subscribe({
+      next: (profile) => {
+        const city = profile.city;
+        const known = ['Almaty', 'Astana', 'Shymkent'];
+        // ставим только если город известен и клиент ещё не выбрал город сам
+        if (city && known.includes(city) && this.selectedCity === 'All') {
+          this.selectedCity = city;
+          this.onCityChange();
+        }
+      },
+      error: () => {}
+    });
   }
 
   /** Город поменялся: зал сбрасываем (у каждого города свои залы) и просим сервер прислать занятия этого города */

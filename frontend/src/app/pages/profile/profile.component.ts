@@ -186,6 +186,12 @@ export class ProfileComponent implements OnInit {
     });
   }
 
+  /** Город на текущем языке; старое значение, введённое текстом, показываем как есть */
+  cityLabel(city: string | null | undefined): string {
+    if (!city) return '—';
+    return ['Almaty', 'Astana', 'Shymkent'].includes(city) ? this.i18n.t('city.' + city) : city;
+  }
+
   /** label('gender', 'female') → 'Женский' */
   label(group: 'gender' | 'level' | 'goal', key: string | null | undefined): string {
     return key ? this.i18n.t(`${group}.${key}`) : '—';

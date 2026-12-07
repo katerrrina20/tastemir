@@ -67,7 +67,12 @@
 
         <div class="field">
           <label for="city">{{ 'register.city' | t }}</label>
-          <input id="city" type="text" [(ngModel)]="form.city" name="city" [placeholder]="'register.cityPh' | t" />
+          <select id="city" [(ngModel)]="form.city" name="city">
+            <option value="">{{ 'common.notSet' | t }}</option>
+            <option value="Almaty">{{ 'city.Almaty' | t }}</option>
+            <option value="Astana">{{ 'city.Astana' | t }}</option>
+            <option value="Shymkent">{{ 'city.Shymkent' | t }}</option>
+          </select>
         </div>
 
         <div class="field-row">
